@@ -1,0 +1,2 @@
+jupyterlab==4.5.3
+torch @ https://download.pytorch.org/whl/cu130/torch-2.9.1%2Bcu130-cp313-cp313-manylinux_2_28_x86_64.whl

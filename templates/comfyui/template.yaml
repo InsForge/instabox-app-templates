@@ -1,0 +1,17 @@
+apiVersion: instabox.sh/v1alpha1
+title: ComfyUI
+description: Generate images with ComfyUI and an SDXL starter workflow.
+gpu:
+  types: [l4, h100]
+  count: 1
+diskGiB: 100
+build: build.sh
+services:
+  - name: web
+    command: [start.sh]
+    port: 8188
+    health:
+      path: /system_stats
+      timeoutSeconds: 180
+data: [input, output, user]
+test: smoke.sh
