@@ -6,8 +6,10 @@ anyio==4.16.0
     # via
     #   httpx2
     #   starlette
-av==19.0.2
-    # via faster-whisper
+av==18.1.1
+    # via
+    #   -r templates/faster-whisper/requirements.in
+    #   faster-whisper
 click==8.5.1
     # via
     #   huggingface-hub
