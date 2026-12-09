@@ -1,0 +1,3 @@
+maintainers: [InsForge]
+source:
+  path: templates/qwen-tts
