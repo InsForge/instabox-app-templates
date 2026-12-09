@@ -37,14 +37,14 @@ async def transcribe(request: Request, language: str = ""):
             size += len(chunk)
             if size > MAX_AUDIO_BYTES:
                 raise HTTPException(413, "Choose an audio file up to 100 MiB.")
-            audio.write(chunk)
+            await run_in_threadpool(audio.write, chunk)
         if not size:
             raise HTTPException(422, "Choose a nonempty audio file.")
-        audio.seek(0)
         return await run_in_threadpool(transcribe_audio, audio, language)
 
 
 def transcribe_audio(audio, language):
+    audio.seek(0)
     try:
         with inference:
             segments, info = model.transcribe(audio, language=language or None, vad_filter=True)

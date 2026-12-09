@@ -11,13 +11,15 @@ for ((i=0; i<180; i++)); do
         exit 1
     fi
     if jq -e --arg id "$prompt_id" '.[$id].status.completed == true' <<<"$history" >/dev/null; then
-        filename=$(jq -er --arg id "$prompt_id" '
+        if ! filename=$(jq -er --arg id "$prompt_id" '
             .[$id].outputs["11"][]?[]?
             | select(.type == "output" and .subfolder == "video")
             | .filename | select(test("^smoke_[0-9]+_[.]mp4$"))
-        ' <<<"$history")
-        test -s "$INSTABOX_DATA_DIR/output/video/$filename"
-        exit
+        ' <<<"$history") || [[ ! -s "$INSTABOX_DATA_DIR/output/video/$filename" ]]; then
+            echo "Wan 2.2 completed prompt $prompt_id without producing a nonempty smoke video." >&2
+            exit 1
+        fi
+        exit 0
     fi
     sleep 5
 done
