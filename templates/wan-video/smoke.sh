@@ -12,7 +12,7 @@ for ((i=0; i<180; i++)); do
     fi
     if jq -e --arg id "$prompt_id" '.[$id].status.completed == true' <<<"$history" >/dev/null; then
         if ! filename=$(jq -er --arg id "$prompt_id" '
-            .[$id].outputs["11"][]?[]?
+            .[$id].outputs["11"].images[]?
             | select(.type == "output" and .subfolder == "video")
             | .filename | select(test("^smoke_[0-9]+_[.]mp4$"))
         ' <<<"$history") || [[ ! -s "$INSTABOX_DATA_DIR/output/video/$filename" ]]; then
