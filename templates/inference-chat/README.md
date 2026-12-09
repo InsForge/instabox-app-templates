@@ -5,5 +5,6 @@ Open the private preview and create your Open WebUI account on first launch. Sel
 For scripts on the sandbox, Ollama provides an OpenAI-compatible endpoint at `http://127.0.0.1:11434/v1`. To use an existing InstaBox Managed Inference endpoint in Open WebUI, add it as an OpenAI-compatible connection in **Settings → Connections**.
 
 The recipe pins the Ollama and Open WebUI versions and verifies the bundled model digest. The smoke test checks that the UI starts, generates a reply through Ollama, and verifies GPU memory use.
+Ollama runs generation on the GPU. Open WebUI uses the CPU build of PyTorch for optional UI features such as embeddings.
 
 [Open WebUI provider configuration](https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/)

@@ -31,9 +31,10 @@
     transcript.value = "";
     status.textContent = "Transcribing…";
     try {
-      const response = await fetch("transcribe", {method: "POST", body: new FormData(form)});
-      const result = await response.json();
-      if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "Transcription failed.");
+      const query = new URLSearchParams({language: form.elements.language.value});
+      const response = await fetch("transcribe?" + query, {method: "POST", body: form.elements.audio.files[0]});
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result) throw new Error(typeof result?.detail === "string" ? result.detail : "Transcription failed.");
       transcript.value = result.text;
       status.textContent = result.text ? "Detected language: " + result.language : "No speech detected.";
     } catch (error) {

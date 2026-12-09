@@ -13,6 +13,7 @@ import wave
 
 with wave.open(sys.argv[1]) as wav:
     assert wav.getframerate() >= 16000 and wav.getnframes() >= 10000
-    pcm = wav.readframes(wav.getnframes())
-    assert len(set(pcm)) > 10, "The generated WAV is silent."
+    assert wav.getsampwidth() == 2
+    samples = memoryview(wav.readframes(wav.getnframes())).cast("h")
+    assert max(abs(sample) for sample in samples) > 32, "The generated WAV is silent."
 PY

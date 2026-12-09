@@ -58,7 +58,8 @@
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(Object.fromEntries(new FormData(form)))
       });
-      if (!response.ok) throw new Error("Unable to generate speech. Check your text and try again.");
+      if (response.status === 422) throw new Error("Check your text, voice, and language.");
+      if (!response.ok) throw new Error("Unable to generate speech. Try again.");
       if (wavURL) URL.revokeObjectURL(wavURL);
       wavURL = URL.createObjectURL(await response.blob());
       audio.src = wavURL;

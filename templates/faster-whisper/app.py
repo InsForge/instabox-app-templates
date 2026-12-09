@@ -1,10 +1,12 @@
 from pathlib import Path
+from tempfile import SpooledTemporaryFile
 from threading import Lock
 
 import av
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from faster_whisper import WhisperModel
+from starlette.concurrency import run_in_threadpool
 
 
 ROOT = Path(__file__).resolve().parent
@@ -25,15 +27,27 @@ def health():
 
 
 @app.post("/transcribe")
-def transcribe(audio: UploadFile = File(), language: str = Form("")):
-    if not audio.size or audio.size > MAX_AUDIO_BYTES:
-        raise HTTPException(413, "Choose a nonempty audio file up to 100 MiB.")
+async def transcribe(request: Request, language: str = ""):
     language = language.strip().lower()
     if language and language not in model.supported_languages:
         raise HTTPException(422, "Choose a supported language code or leave it blank.")
+    with SpooledTemporaryFile(max_size=1 << 20) as audio:
+        size = 0
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > MAX_AUDIO_BYTES:
+                raise HTTPException(413, "Choose an audio file up to 100 MiB.")
+            audio.write(chunk)
+        if not size:
+            raise HTTPException(422, "Choose a nonempty audio file.")
+        audio.seek(0)
+        return await run_in_threadpool(transcribe_audio, audio, language)
+
+
+def transcribe_audio(audio, language):
     try:
         with inference:
-            segments, info = model.transcribe(audio.file, language=language or None, vad_filter=True)
+            segments, info = model.transcribe(audio, language=language or None, vad_filter=True)
             transcript = "".join(segment.text for segment in segments).strip()
     except (av.error.FFmpegError, ValueError) as exc:
         raise HTTPException(422, "The uploaded file could not be decoded as audio.") from exc

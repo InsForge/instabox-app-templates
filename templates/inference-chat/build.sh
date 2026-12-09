@@ -24,7 +24,8 @@ install -m 0755 start.sh "$artifact/start.sh"
 fetch "https://github.com/ollama/ollama/releases/download/$ollama_version/ollama-linux-amd64.tar.zst" \
     "$scratch/ollama.tar.zst" cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b
 mkdir -p "$artifact/ollama"
-PYTHONPATH="$artifact/packages" "$python" -c +    'import sys, zstandard; zstandard.ZstdDecompressor().copy_stream(sys.stdin.buffer, sys.stdout.buffer)' +    <"$scratch/ollama.tar.zst" | tar -xf - -C "$artifact/ollama"
+decompress='import sys, zstandard; zstandard.ZstdDecompressor().copy_stream(sys.stdin.buffer, sys.stdout.buffer)'
+PYTHONPATH="$artifact/packages" "$python" -c "$decompress" <"$scratch/ollama.tar.zst" | tar -xf - -C "$artifact/ollama"
 
 manifest="$artifact/models/manifests/registry.ollama.ai/library/qwen2.5/7b"
 fetch "$registry/manifests/7b" "$manifest" "$manifest_digest"
