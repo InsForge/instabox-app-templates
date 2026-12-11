@@ -6,10 +6,10 @@ data=${INSTABOX_DATA_DIR:?}
 mkdir -p "$data/notebooks" "$data/jupyter-config" "$data/jupyter-runtime"
 export JUPYTER_CONFIG_DIR="$data/jupyter-config"
 export JUPYTER_RUNTIME_DIR="$data/jupyter-runtime"
-export PYTHONDONTWRITEBYTECODE=1
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
 
 # The preview binds to loopback. On InstaBox, the private port authenticates browser requests.
-exec "$artifact/.venv/bin/python" -m jupyterlab \
+exec "$artifact/python/bin/python3" -m jupyterlab \
     --no-browser --ServerApp.ip="${INSTABOX_BIND_HOST:?}" --ServerApp.port="${INSTABOX_PORT:?}" \
     --ServerApp.port_retries=0 --ServerApp.root_dir="$data" \
     --ServerApp.allow_remote_access=True --IdentityProvider.token=
