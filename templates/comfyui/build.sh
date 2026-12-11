@@ -21,6 +21,7 @@ install -m 0755 jupyter.sh "$artifact/jupyter.sh"
 install -D -m 0644 workflows/default.json "$artifact/workflows/default.json"
 
 model="$artifact/comfyui/models/checkpoints/sd_xl_base_1.0.safetensors"
+hf_endpoint=${HF_ENDPOINT:-https://huggingface.co}
 mkdir -p "$(dirname "$model")"
-curl -fsSL --retry 3 "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/$model_revision/sd_xl_base_1.0.safetensors" -o "$model"
+curl -fsSL --retry 3 "${hf_endpoint%/}/stabilityai/stable-diffusion-xl-base-1.0/resolve/$model_revision/sd_xl_base_1.0.safetensors" -o "$model"
 printf '%s  %s\n' "$model_sha" "$model" | sha256sum -c -
