@@ -1,3 +1,4 @@
 bundled:
   base_path: comfyui
   checkpoints: models/checkpoints
+  custom_nodes: custom_nodes
