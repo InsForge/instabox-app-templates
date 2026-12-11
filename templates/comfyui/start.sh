@@ -4,7 +4,7 @@ set -euo pipefail
 artifact=${INSTABOX_ARTIFACT_DIR:?}
 data=${INSTABOX_DATA_DIR:?}
 mkdir -p "$data/input" "$data/output" "$data/user/default/workflows" \
-    "$data/models/checkpoints" "$data/custom_nodes" "$data/site-packages"
+    "$data/models/checkpoints" "$data/custom_nodes" "$data/plugin-python"
 workflow="$data/user/default/workflows/Starter.json"
 if [[ ! -e "$workflow" && ! -L "$workflow" ]]; then
     cp "$artifact/workflows/default.json" "$workflow"

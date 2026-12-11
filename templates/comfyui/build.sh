@@ -24,7 +24,15 @@ uv pip sync --system --break-system-packages --no-build --link-mode copy \
 "$artifact/python/bin/python3" -m pip --version
 site_packages=$("$artifact/python/bin/python3" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 install -m 0644 app-data-site.pth "$site_packages/instabox-app-data.pth"
-sed -e '/^[[:space:]#]/d' -e 's/[[:space:]]*\\$//' requirements.lock > "$artifact/constraints.txt"
+"$artifact/python/bin/python3" -I -c '
+from importlib.metadata import distributions
+
+constraints = [
+    "{}=={}".format(package.metadata["Name"], package.version)
+    for package in distributions()
+]
+print("\n".join(sorted(constraints)))
+' > "$artifact/constraints.txt"
 install -m 0755 start.sh "$artifact/start.sh"
 install -m 0755 jupyter.sh "$artifact/jupyter.sh"
 install -m 0644 bundled-models.yaml "$artifact/bundled-models.yaml"

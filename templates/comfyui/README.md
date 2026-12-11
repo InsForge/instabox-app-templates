@@ -4,12 +4,12 @@ Open the service on port 8188. In the Workflows panel, open `Starter` and queue 
 
 In the sandbox's Files tab, open `/data/.instabox-app/data`. Put checkpoints in `models/checkpoints` and custom nodes in `custom_nodes`. Restart ComfyUI after installing a custom node. Both directories are kept when the app is reinstalled.
 
-For a custom node with Python dependencies, install its requirements into the persistent `site-packages` directory before restarting ComfyUI:
+For a custom node with Python dependencies, install its requirements into the persistent `plugin-python` directory before restarting ComfyUI:
 
 ```sh
 cd /data/.instabox-app
 "$PWD/artifact/python/bin/python3" -m pip install \
-    --target "$PWD/data/site-packages" --constraint "$PWD/artifact/constraints.txt" \
+    --prefix "$PWD/data/plugin-python" --constraint "$PWD/artifact/constraints.txt" \
     -r "data/custom_nodes/<node>/requirements.txt"
 ```
 
