@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-exec python3 - "${INSTABOX_SERVICE_WEB_URL:?}" <<'PY'
+exec python3 - "${INSTABOX_SERVICE_COMFYUI_URL:?}" "${INSTABOX_SERVICE_JUPYTER_URL:?}" <<'PY'
 import json
 from pathlib import Path
 import sys
@@ -14,6 +14,11 @@ with urlopen(url + "/system_stats", timeout=5) as response:
     devices = json.load(response)["devices"]
 if not any(device["type"] == "cuda" for device in devices):
     raise SystemExit("ComfyUI did not start with a CUDA device")
+
+with urlopen(sys.argv[2] + "/api/status", timeout=5) as response:
+    if "kernels" not in json.load(response):
+        raise SystemExit("JupyterLab did not return its server status")
+print("JupyterLab API is ready")
 
 prompt = Path("workflows/smoke-prompt.json").read_bytes()
 request = Request(url + "/prompt", data=prompt, headers={"Content-Type": "application/json"})
