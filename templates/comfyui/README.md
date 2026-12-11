@@ -8,9 +8,12 @@ For a custom node with Python dependencies, install its requirements into the pe
 
 ```sh
 cd /data/.instabox-app
-uv pip install --python "$PWD/artifact/python/bin/python3" \
-    --target "$PWD/data/site-packages" -r "data/custom_nodes/<node>/requirements.txt"
+"$PWD/artifact/python/bin/python3" -m pip install \
+    --target "$PWD/data/site-packages" --constraint "$PWD/artifact/constraints.txt" \
+    -r "data/custom_nodes/<node>/requirements.txt"
 ```
+
+ComfyUI and JupyterLab load bundled packages first. If a node requires a conflicting version, use a node revision compatible with the bundled runtime.
 
 The build includes approximately 6.9 GB of weights for the [SDXL 1.0 base model](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0) under its [CreativeML Open RAIL++-M license](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/462165984030d82259a11f4367a4eed129e94a7b/LICENSE.md). [ComfyUI](https://github.com/Comfy-Org/ComfyUI/tree/30c259cac8c08ff8d015f9aff3151cb525c9b702) has its own software license.
 

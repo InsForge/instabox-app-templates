@@ -21,6 +21,10 @@ interpreters=("$source_dir"/python/cpython-"$python_version"-*/bin/python3)
 mv "${interpreters[0]%/bin/python3}" "$artifact/python"
 uv pip sync --system --break-system-packages --no-build --link-mode copy \
     --python "$artifact/python/bin/python3" requirements.lock
+"$artifact/python/bin/python3" -m pip --version
+site_packages=$("$artifact/python/bin/python3" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+install -m 0644 app-data-site.pth "$site_packages/instabox-app-data.pth"
+sed -e '/^[[:space:]#]/d' -e 's/[[:space:]]*\\$//' requirements.lock > "$artifact/constraints.txt"
 install -m 0755 start.sh "$artifact/start.sh"
 install -m 0755 jupyter.sh "$artifact/jupyter.sh"
 install -m 0644 bundled-models.yaml "$artifact/bundled-models.yaml"

@@ -1,0 +1,1 @@
+import os, sys; app_data = os.environ.get("INSTABOX_DATA_DIR"); app_data and sys.path.append(os.path.join(app_data, "site-packages"))

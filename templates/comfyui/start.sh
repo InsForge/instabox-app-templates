@@ -11,7 +11,6 @@ if [[ ! -e "$workflow" && ! -L "$workflow" ]]; then
 fi
 cd "$artifact/comfyui"
 export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
-export PYTHONPATH="$data/site-packages${PYTHONPATH:+:$PYTHONPATH}"
 exec "$artifact/python/bin/python3" main.py \
     --listen "${INSTABOX_BIND_HOST:?}" --port "${INSTABOX_PORT:?}" \
     --base-directory "$data" --extra-model-paths-config "$artifact/bundled-models.yaml" \
