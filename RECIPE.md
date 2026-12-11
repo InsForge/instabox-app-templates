@@ -9,7 +9,7 @@ A recipe is the directory containing `template.yaml`. A catalog entry gives it a
 | `gpu.types`, `gpu.count` | GPU types and card count requested by the author |
 | `diskGiB` | Minimum disk space the app requests |
 | `build` | Executable path relative to the recipe |
-| `services` | Named HTTP services with an executable, arguments, port, and health check |
+| `services` | Named HTTP services with an executable, arguments, port, and health check. The first starts for every machine. Extra services require `optional: true` and a `title`. |
 | `data` | Optional list of directories relative to the app's writable data directory |
 | `test` | Executable path relative to the recipe for the GPU smoke test |
 
@@ -19,7 +19,7 @@ The validator checks source files, service name and port uniqueness, and catalog
 
 The builder runs `build` with the recipe as its working directory. `INSTABOX_GPU_TYPE` names the GPU target. `INSTABOX_ARTIFACT_DIR` is an empty directory where the script writes the application. Include every service entrypoint at the path given by its `command[0]`.
 
-The artifact can be installed at a different absolute path on the same base. Reference files relative to `INSTABOX_ARTIFACT_DIR` and use portable launch commands. The reference recipes create a relocatable Python environment and launch modules with its Python interpreter. Keep installed files read-only at runtime and write app state under `INSTABOX_DATA_DIR`.
+The artifact can be installed at a different absolute path. Portable releases build it once and run the same archive on each tested GPU and pinned base. Keep build output independent of `INSTABOX_GPU_TYPE` for these releases. Reference files relative to `INSTABOX_ARTIFACT_DIR` and use portable launch commands. The reference recipes create a relocatable Python environment and launch modules with its Python interpreter. Keep installed files read-only at runtime and write app state under `INSTABOX_DATA_DIR`.
 
 ## Start a service
 

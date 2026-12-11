@@ -64,6 +64,12 @@ def load_recipe(directory):
         values = [service[key] for service in manifest["services"]]
         if len(values) != len(set(values)):
             raise ValueError(f"{directory}: duplicate service {key}")
+    primary, *extras = manifest["services"]
+    if primary.get("optional", False):
+        raise ValueError(f"{directory}: the first service is required")
+    for service in extras:
+        if not service.get("optional", False) or not service.get("title", "").strip():
+            raise ValueError(f"{directory}: additional services require optional: true and a title")
     return manifest
 
 

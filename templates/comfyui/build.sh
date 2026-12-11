@@ -17,6 +17,7 @@ tar -xzf "$source_dir/comfyui.tar.gz" -C "$artifact/comfyui" --strip-components=
 uv venv --relocatable --no-managed-python --no-python-downloads --python 3.13 "$artifact/.venv"
 uv pip sync --only-binary :all: --link-mode copy --python "$artifact/.venv/bin/python" requirements.lock
 install -m 0755 start.sh "$artifact/start.sh"
+install -m 0755 jupyter.sh "$artifact/jupyter.sh"
 install -D -m 0644 workflows/default.json "$artifact/workflows/default.json"
 
 model="$artifact/comfyui/models/checkpoints/sd_xl_base_1.0.safetensors"

@@ -14,4 +14,5 @@ exec "$artifact/.venv/bin/python" main.py \
     --listen "${INSTABOX_BIND_HOST:?}" --port "${INSTABOX_PORT:?}" \
     --input-directory "$data/input" --output-directory "$data/output" \
     --user-directory "$data/user" --temp-directory "$data/temp" \
+    --database-url "sqlite:///$data/user/comfyui.db" \
     --disable-auto-launch
