@@ -1,0 +1,3 @@
+bundled:
+  base_path: comfyui
+  checkpoints: models/checkpoints
