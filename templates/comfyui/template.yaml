@@ -22,5 +22,5 @@ services:
     health:
       path: /api/status
       timeoutSeconds: 120
-data: [input, output, user, notebooks, models, custom_nodes]
+data: [input, output, user, notebooks, models, custom_nodes, site-packages]
 test: smoke.sh
