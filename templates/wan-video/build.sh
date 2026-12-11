@@ -2,6 +2,7 @@
 set -euo pipefail
 
 artifact=${INSTABOX_ARTIFACT_DIR:?}
+hf_endpoint=${HF_ENDPOINT:-https://huggingface.co}
 comfy_revision=30c259cac8c08ff8d015f9aff3151cb525c9b702
 workflow_revision=3e3621bf0c7753293735cca0337e60607d329e19
 model_revision=5df3a4a3ed0628002308022198249dbbbd045d09
@@ -19,8 +20,13 @@ fetch "https://codeload.github.com/Comfy-Org/ComfyUI/tar.gz/$comfy_revision" \
     "$scratch/comfyui.tar.gz" d80f38c2d01047d3fe86667cd662ac9f1e220577401aad83d25043d68a330a7b
 mkdir -p "$artifact/comfyui"
 tar -xzf "$scratch/comfyui.tar.gz" -C "$artifact/comfyui" --strip-components=1
-uv venv --relocatable --no-managed-python --no-python-downloads --python 3.13 "$artifact/.venv"
-uv pip sync --only-binary :all: --link-mode copy --python "$artifact/.venv/bin/python" requirements.lock
+python_version=3.13.12
+uv python install --no-bin --install-dir "$scratch/python" "$python_version"
+interpreters=("$scratch"/python/cpython-"$python_version"-*/bin/python3)
+[[ ${#interpreters[@]} == 1 && -x ${interpreters[0]} ]]
+mv "${interpreters[0]%/bin/python3}" "$artifact/python"
+uv pip sync --system --break-system-packages --no-build --link-mode copy \
+    --python "$artifact/python/bin/python3" requirements.lock
 install -m 0755 start.sh "$artifact/start.sh"
 
 fetch "https://raw.githubusercontent.com/Comfy-Org/workflow_templates/$workflow_revision/templates/video_wan2_2_5B_ti2v.json" \
@@ -29,7 +35,7 @@ mkdir -p "$artifact/workflows"
 jq '(.nodes[] | select(.type == "Wan22ImageToVideoLatent").widgets_values[0:3]) = [640, 352, 33]' \
     "$scratch/workflow.json" >"$artifact/workflows/default.json"
 while read -r path sha; do
-    fetch "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/$model_revision/split_files/$path" \
+    fetch "${hf_endpoint%/}/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/$model_revision/split_files/$path" \
         "$artifact/comfyui/models/$path" "$sha"
 done <<'MODELS'
 diffusion_models/wan2.2_ti2v_5B_fp16.safetensors 456f901338bd9eadbded3828b819109a9b68e8a525ca5cf8d0049a69fcfeca1e

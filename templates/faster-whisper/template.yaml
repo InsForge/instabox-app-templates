@@ -2,12 +2,13 @@ apiVersion: instabox.sh/v1alpha1
 title: Faster Whisper
 description: Transcribe uploaded audio on the GPU with Whisper large-v3.
 gpu:
-  types: [l4]
+  types: [t4, l4, a100, rtx4090, h100, pro6000, rtx5090]
   count: 1
 diskGiB: 60
 build: build.sh
 services:
   - name: web
+    title: Faster Whisper
     command: [start.sh]
     port: 8080
     health:

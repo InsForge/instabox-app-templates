@@ -2,16 +2,24 @@
 set -euo pipefail
 
 artifact=${INSTABOX_ARTIFACT_DIR:?}
+hf_endpoint=${HF_ENDPOINT:-https://huggingface.co}
 revision=edaa852ec7e145841d8ffdb056a99866b5f0a478
 fixture_revision=6cb639e70786aea42b9233006ae60eaf07190bdb
-uv venv --relocatable --no-managed-python --no-python-downloads --python 3.13 "$artifact/.venv"
-uv pip sync --only-binary :all: --link-mode copy --python "$artifact/.venv/bin/python" requirements.lock
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+python_version=3.13.12
+uv python install --no-bin --install-dir "$scratch/python" "$python_version"
+interpreters=("$scratch"/python/cpython-"$python_version"-*/bin/python3)
+[[ ${#interpreters[@]} == 1 && -x ${interpreters[0]} ]]
+mv "${interpreters[0]%/bin/python3}" "$artifact/python"
+uv pip sync --system --break-system-packages --no-build --link-mode copy \
+    --python "$artifact/python/bin/python3" requirements.lock
 install -m 0755 start.sh "$artifact/start.sh"
 install -m 0644 app.py index.html "$artifact/"
 mkdir -p "$artifact/model" "$artifact/test"
 while read -r file digest; do
     curl -fsSL --retry 4 --retry-all-errors \
-        "https://huggingface.co/Systran/faster-whisper-large-v3/resolve/$revision/$file" -o "$artifact/model/$file"
+        "${hf_endpoint%/}/Systran/faster-whisper-large-v3/resolve/$revision/$file" -o "$artifact/model/$file"
     printf '%s  %s\n' "$digest" "$artifact/model/$file" | sha256sum -c -
 done <<'MODELS'
 config.json a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9

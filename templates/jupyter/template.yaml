@@ -2,16 +2,17 @@ apiVersion: instabox.sh/v1alpha1
 title: JupyterLab with PyTorch
 description: Run CUDA notebooks with a prebuilt PyTorch environment.
 gpu:
-  types: [l4, h100]
+  types: [t4, l4, a100, rtx4090, h100, pro6000, rtx5090]
   count: 1
 diskGiB: 40
 build: build.sh
 services:
   - name: web
+    title: JupyterLab
     command: [start.sh]
     port: 8888
     health:
       path: /api/status
       timeoutSeconds: 120
-data: [notebooks]
+data: [notebooks, huggingface]
 test: smoke.sh

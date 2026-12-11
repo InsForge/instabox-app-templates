@@ -1,6 +1,6 @@
 # Wan 2.2 Video
 
-Open the seeded **Wan 2.2 5B** workflow in ComfyUI. Enter a prompt for text-to-video, or enable **Load Image** and upload a starting frame. For a quick first run on an L4, start with 640 × 352 and 33 frames. Generated videos are written under the app's output directory.
+Open Wan 2.2 Video from the sandbox's Ports tab on port 8188 and load the seeded **Wan 2.2 5B** workflow in ComfyUI. Enter a prompt for text-to-video, or enable **Load Image** and upload a starting frame. For a quick first run on an L4, start with 640 × 352 and 33 frames. Generated videos are written under the app's output directory.
 
 The recipe bundles the diffusion model, VAE, text encoder, and upstream workflow at pinned revisions. The GPU smoke test renders a small MP4 through the same ComfyUI service.
 

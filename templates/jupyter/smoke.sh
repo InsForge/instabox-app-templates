@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-exec "${INSTABOX_ARTIFACT_DIR:?}/.venv/bin/python" - "${INSTABOX_SERVICE_WEB_URL:?}" <<'PY'
+exec "${INSTABOX_ARTIFACT_DIR:?}/python/bin/python3" - "${INSTABOX_SERVICE_WEB_URL:?}" <<'PY'
 import json
 import sys
 from urllib.parse import urlencode
@@ -24,7 +24,8 @@ client.start_channels()
 try:
     client.wait_for_ready(timeout=30)
     reply = client.execute_interactive(
-        "import torch\nx = torch.tensor([2, 3], device='cuda')\nassert x.sum().item() == 5",
+        "from huggingface_hub import hf_hub_download\nimport torch\n"
+        "x = torch.tensor([2, 3], device='cuda')\nassert x.sum().item() == 5",
         timeout=60,
     )
     if reply["content"]["status"] != "ok":

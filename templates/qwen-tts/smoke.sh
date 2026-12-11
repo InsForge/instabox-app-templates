@@ -7,7 +7,7 @@ trap 'rm -f "$wave"' EXIT
 curl -fsS "$base/healthz" | jq -e '.ready and .device == "cuda"' >/dev/null
 curl -fsS --max-time 180 -H 'Content-Type: application/json' \
     --data '{"text":"Welcome to InstaBox.","speaker":"Ryan","language":"English"}' "$base/speech" -o "$wave"
-"$INSTABOX_ARTIFACT_DIR/.venv/bin/python" - "$wave" <<'PY'
+"$INSTABOX_ARTIFACT_DIR/python/bin/python3" - "$wave" <<'PY'
 import sys
 import wave
 

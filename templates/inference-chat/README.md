@@ -1,10 +1,10 @@
-# 推理和聊天
+# Inference & Chat
 
-Open the private preview and create your Open WebUI account on first launch. Select **qwen2.5:7b** to chat on the sandbox's L4. Open WebUI stores accounts, settings, and chats in the app's data directory.
+Open Inference & Chat from the sandbox's Ports tab on port 8080 and create your Open WebUI account on first launch. Select **qwen2.5:7b** to chat on the selected GPU. Open WebUI stores accounts, settings, and chats in the app's data directory.
 
 For scripts on the sandbox, Ollama provides an OpenAI-compatible endpoint at `http://127.0.0.1:11434/v1`. To use an existing InstaBox Managed Inference endpoint in Open WebUI, add it as an OpenAI-compatible connection in **Settings → Connections**.
 
-The recipe pins the Ollama and Open WebUI versions and verifies the bundled model digest. The smoke test checks that the UI starts, generates a reply through Ollama, and verifies GPU memory use.
+The recipe pins the Ollama and Open WebUI versions and verifies the bundled model digest. When a host cache is available, the builder fetches the same model blob from a [pinned Hugging Face mirror](https://huggingface.co/oyi77/qwen2.5-7b-GGUF/blob/730f07224ee89040b808d1991d0ffde012d82aaa/qwen2.5-7b-instruct-Q4_K_M.gguf). The smoke test checks that the UI starts, generates a reply through Ollama, and verifies GPU memory use.
 Ollama runs generation on the GPU. Open WebUI uses the CPU build of PyTorch for optional UI features such as embeddings.
 
 [Open WebUI provider configuration](https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/)

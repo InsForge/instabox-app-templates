@@ -6,7 +6,7 @@ A recipe is the directory containing `template.yaml`. A catalog entry gives it a
 | --- | --- |
 | `apiVersion` | `instabox.sh/v1alpha1` |
 | `title`, `description` | Text for the app catalog |
-| `gpu.types`, `gpu.count` | GPU types and card count requested by the author |
+| `gpu.types`, `gpu.count` | Candidate GPU types and required card count. The catalog offers only tested targets. |
 | `diskGiB` | Minimum disk space the app requests |
 | `build` | Executable path relative to the recipe |
 | `services` | Named HTTP services with an executable, arguments, port, and health check. The first starts for every machine. Extra services require `optional: true` and a `title`. |
@@ -21,11 +21,13 @@ The builder runs `build` with the recipe as its working directory. `INSTABOX_GPU
 
 The artifact can be installed at a different absolute path. Portable releases build it once and run the same archive on each tested GPU and pinned base. Keep build output independent of `INSTABOX_GPU_TYPE` for these releases. Reference files relative to `INSTABOX_ARTIFACT_DIR` and use portable launch commands. The reference recipes create a relocatable Python environment and launch modules with its Python interpreter. Keep installed files read-only at runtime and write app state under `INSTABOX_DATA_DIR`.
 
+For public Hugging Face weights, use `HF_ENDPOINT` when the GPU builder supplies it and default to `https://huggingface.co`. Pin the model revision and verify the checksum. Bundled weights are available locally at service startup.
+
 ## Start a service
 
 The runtime executes `command` as arguments from the artifact directory. It provides `INSTABOX_ARTIFACT_DIR`, `INSTABOX_DATA_DIR`, `INSTABOX_GPU_TYPE`, `INSTABOX_BIND_HOST`, and `INSTABOX_PORT`. The service runs in the foreground as an unprivileged user. Seed initial content only when the destination is absent. Keep the service port behind authenticated private ingress when using a non-loopback bind address.
 
-The runtime checks the service's HTTP health path within `timeoutSeconds`. A response in the 2xx range indicates readiness. Use a health path that can be checked on the machine without user credentials.
+The runtime checks the service's HTTP health path within `timeoutSeconds`. A response in the 2xx range indicates readiness. Use a health path that can be checked on the machine without user credentials. Managed portable releases publish ready services in the sandbox's Ports tab with private authenticated access.
 
 ## Test a release
 
