@@ -6,6 +6,8 @@ ollama_version=v0.40.21
 python_version=3.12.12
 manifest_digest=845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e
 registry=https://registry.ollama.ai/v2/library/qwen2.5
+model_digest=sha256:2bada8a7450677000f678be90653b85d364de7db25eb5ea54136ada5f3933730
+model_revision=730f07224ee89040b808d1991d0ffde012d82aaa
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 
@@ -32,5 +34,15 @@ fetch "$registry/manifests/7b" "$manifest" "$manifest_digest"
 digests=$(jq -er '.config.digest, .layers[].digest' "$manifest")
 while read -r digest; do
     [[ $digest =~ ^sha256:[[:xdigit:]]{64}$ ]]
-    fetch "$registry/blobs/$digest" "$artifact/models/blobs/${digest/:/-}" "${digest#sha256:}"
+    file="$artifact/models/blobs/${digest/:/-}"
+    if [[ $digest == "$model_digest" && -n ${HF_ENDPOINT:-} ]]; then
+        # The mirror contains the exact blob named by Ollama's pinned manifest.
+        mkdir -p "$(dirname "$file")"
+        model_url="${HF_ENDPOINT%/}/oyi77/qwen2.5-7b-GGUF/resolve/$model_revision/qwen2.5-7b-instruct-Q4_K_M.gguf"
+        if curl -fsSL --retry 3 "$model_url" -o "$file"; then
+            printf '%s  %s\n' "${digest#sha256:}" "$file" | sha256sum -c -
+            continue
+        fi
+    fi
+    fetch "$registry/blobs/$digest" "$file" "${digest#sha256:}"
 done <<<"$digests"

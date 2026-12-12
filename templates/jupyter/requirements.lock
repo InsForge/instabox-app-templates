@@ -42,17 +42,25 @@ executing==2.3.0
 fastjsonschema==2.22.3
     # via nbformat
 filelock==4.3.3
-    # via torch
+    # via
+    #   huggingface-hub
+    #   torch
 fqdn==1.6.0
     # via jsonschema
 fsspec==2026.9.0
-    # via torch
+    # via
+    #   huggingface-hub
+    #   torch
 h11==0.16.0
     # via httpcore
+hf-xet==1.8.2
+    # via huggingface-hub
 httpcore==1.0.9
     # via httpx
 httpx==0.29.0
     # via jupyterlab
+huggingface-hub==0.36.2
+    # via -r requirements.in
 idna==3.21
     # via
     #   anyio
@@ -189,6 +197,7 @@ nvidia-nvtx==13.0.39
     # via torch
 packaging==26.4
     # via
+    #   huggingface-hub
     #   ipykernel
     #   jupyter-events
     #   jupyter-server
@@ -229,7 +238,9 @@ python-dateutil==4.0.0
 python-json-logger==4.2.0
     # via jupyter-events
 pyyaml==6.0.4
-    # via jupyter-events
+    # via
+    #   huggingface-hub
+    #   jupyter-events
 pyzmq==27.3.0
     # via
     #   ipykernel
@@ -241,7 +252,9 @@ referencing==0.37.0
     #   jsonschema-specifications
     #   jupyter-events
 requests==2.34.2
-    # via jupyterlab-server
+    # via
+    #   huggingface-hub
+    #   jupyterlab-server
 rfc3339-validator==0.1.4
     # via
     #   jsonschema
@@ -285,6 +298,8 @@ tornado==6.6.2
     #   jupyter-server
     #   jupyterlab
     #   terminado
+tqdm==4.70.1
+    # via huggingface-hub
 traitlets==5.16.1
     # via
     #   ipykernel
@@ -304,6 +319,7 @@ typing-extensions==4.16.0
     # via
     #   anyio
     #   beautifulsoup4
+    #   huggingface-hub
     #   jupyter-client
     #   torch
 tzdata==2026.6

@@ -2,15 +2,23 @@
 set -euo pipefail
 
 artifact=${INSTABOX_ARTIFACT_DIR:?}
+hf_endpoint=${HF_ENDPOINT:-https://huggingface.co}
 revision=85e237c12c027371202489a0ec509ded67b5e4b5
-uv venv --relocatable --no-managed-python --no-python-downloads --python 3.13 "$artifact/.venv"
-uv pip sync --only-binary :all: --link-mode copy --python "$artifact/.venv/bin/python" requirements.lock
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+python_version=3.13.12
+uv python install --no-bin --install-dir "$scratch/python" "$python_version"
+interpreters=("$scratch"/python/cpython-"$python_version"-*/bin/python3)
+[[ ${#interpreters[@]} == 1 && -x ${interpreters[0]} ]]
+mv "${interpreters[0]%/bin/python3}" "$artifact/python"
+uv pip sync --system --break-system-packages --no-build --link-mode copy \
+    --python "$artifact/python/bin/python3" requirements.lock
 install -m 0755 start.sh "$artifact/start.sh"
 install -m 0644 app.py index.html "$artifact/"
 mkdir -p "$artifact/model/speech_tokenizer"
 while read -r file digest; do
     curl -fsSL --retry 4 --retry-all-errors \
-        "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice/resolve/$revision/$file" -o "$artifact/model/$file"
+        "${hf_endpoint%/}/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice/resolve/$revision/$file" -o "$artifact/model/$file"
     printf '%s  %s\n' "$digest" "$artifact/model/$file" | sha256sum -c -
 done <<'FILES'
 config.json 81aca2b6fac304944d8acf345272d8a9a727d5fc2e2e66b222ab4729340c7455

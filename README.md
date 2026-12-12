@@ -9,7 +9,7 @@ App templates package an application for an InstaBox GPU machine. Each recipe de
 | [Wan 2.2 Video](templates/wan-video/) | Text-to-video and image-to-video in ComfyUI |
 | [Faster Whisper](templates/faster-whisper/) | Audio transcription with Whisper large-v3 |
 | [Qwen3 Text-to-Speech](templates/qwen-tts/) | Text-to-speech with built-in voices and WAV download |
-| [推理和聊天](templates/inference-chat/) | Local Ollama inference and Open WebUI chat |
+| [Inference & Chat](templates/inference-chat/) | Local Ollama inference and Open WebUI chat |
 
 The catalog in this repository is a source index. Production listings depend on InstaBox building and passing a GPU test for each advertised GPU type. The `v1alpha1` interface is experimental.
 

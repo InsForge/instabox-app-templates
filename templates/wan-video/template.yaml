@@ -2,12 +2,13 @@ apiVersion: instabox.sh/v1alpha1
 title: Wan 2.2 Video
 description: Generate short videos from text or a starting image with Wan 2.2 TI2V 5B in ComfyUI.
 gpu:
-  types: [l4]
+  types: [l4, a100, rtx4090, h100, pro6000, rtx5090]
   count: 1
 diskGiB: 150
 build: build.sh
 services:
   - name: web
+    title: Wan 2.2 Video
     command: [start.sh]
     port: 8188
     health:

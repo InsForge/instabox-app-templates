@@ -2,12 +2,13 @@ apiVersion: instabox.sh/v1alpha1
 title: Qwen3 Text-to-Speech
 description: Turn text into downloadable speech with Qwen3-TTS and built-in voices.
 gpu:
-  types: [l4]
+  types: [l4, a100, rtx4090, h100, pro6000, rtx5090]
   count: 1
 diskGiB: 80
 build: build.sh
 services:
   - name: web
+    title: Qwen3 Text-to-Speech
     command: [start.sh]
     port: 8080
     health:

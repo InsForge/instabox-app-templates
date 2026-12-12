@@ -10,7 +10,7 @@ if [[ ! -e "$workflow" && ! -L "$workflow" ]]; then
 fi
 cd "$artifact/comfyui"
 export PYTHONDONTWRITEBYTECODE=1
-exec "$artifact/.venv/bin/python" main.py \
+exec "$artifact/python/bin/python3" main.py \
     --listen "${INSTABOX_BIND_HOST:?}" --port "${INSTABOX_PORT:?}" \
     --input-directory "$data/input" --output-directory "$data/output" \
     --user-directory "$data/user" --temp-directory "$data/temp" \
