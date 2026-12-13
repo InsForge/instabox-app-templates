@@ -16,7 +16,8 @@ uv tool run --from cmake==4.2.3 cmake -S "$scratch/source" -B "$scratch/build" \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=120 \
     -DGGML_CUDA=ON -DGGML_NATIVE=OFF -DGGML_BACKEND_DL=OFF \
     -DBUILD_SHARED_LIBS=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF \
-    -DLLAMA_BUILD_UI=ON -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_UI_HUGGING_FACE=OFF
+    -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF
 uv tool run --from cmake==4.2.3 cmake --build "$scratch/build" --target llama-server --parallel 4
 install -m 0755 "$scratch/build/bin/llama-server" start.sh "$artifact/"
 install -m 0644 "$scratch/source/LICENSE" "$artifact/LICENSE.llama.cpp"
+install -D -m 0644 index.html "$artifact/web/index.html"

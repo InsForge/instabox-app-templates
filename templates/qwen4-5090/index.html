@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4 35B</title>
+<style>
+  :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #11161d; color: #e9eef4; }
+  main { max-width: 46rem; padding: 2rem 1rem; margin: auto; }
+  h1 { margin: 0; }
+  header { border-bottom: 1px solid #364253; padding-bottom: 1rem; }
+  header p, #status { color: #aab8c8; }
+  article { white-space: pre-wrap; overflow-wrap: anywhere; border-bottom: 1px solid #364253; padding: 1rem 0; }
+  article strong { display: block; margin-bottom: .25rem; }
+  form { display: grid; gap: .6rem; margin-top: 1.25rem; }
+  textarea, button { font: inherit; padding: .65rem .8rem; border: 1px solid #526276; border-radius: .4rem; }
+  textarea { resize: vertical; background: #18222e; color: inherit; }
+  button { justify-self: end; color: #101824; background: #a8d8ee; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+</style>
+<main>
+  <header><h1>Qwen4 35B</h1><p>RTX 5090 · API at <code>/v1</code></p></header>
+  <section id="messages" aria-label="Conversation" aria-live="polite"></section>
+  <form>
+    <label for="prompt">Message</label>
+    <textarea id="prompt" rows="3" maxlength="6000" required></textarea>
+    <button type="submit">Send</button>
+  </form>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const prompt = document.getElementById('prompt');
+  const conversation = document.getElementById('messages');
+  const status = document.getElementById('status');
+  const send = form.querySelector('button');
+  const history = [];
+
+  function appendMessage(author, content) {
+    const message = document.createElement('article');
+    const label = document.createElement('strong');
+    label.textContent = author;
+    message.append(label, document.createTextNode(content));
+    conversation.append(message);
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const content = prompt.value.trim();
+    if (!content || send.disabled) return;
+    send.disabled = true;
+    status.textContent = 'Generating…';
+    const message = { role: 'user', content };
+    try {
+      const response = await fetch('/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'qwen4-35b-a3b',
+          messages: [...history.slice(-8), message],
+          max_tokens: 512
+        })
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const body = await response.json();
+      const reply = body.choices?.[0]?.message?.content;
+      if (typeof reply !== 'string' || !reply.trim()) throw new Error('Empty reply');
+      history.push(message, { role: 'assistant', content: reply });
+      appendMessage('You', content);
+      appendMessage('Qwen4', reply);
+      prompt.value = '';
+      status.textContent = '';
+    } catch (error) {
+      status.textContent = 'Could not generate a reply. ' + error.message;
+    } finally {
+      send.disabled = false;
+      prompt.focus();
+    }
+  });
+</script>
+</html>

@@ -49,5 +49,6 @@ fi
 exec "$artifact/llama-server" \
     --model "$model_dir/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf" \
     --alias qwen4-35b-a3b --host "${INSTABOX_BIND_HOST:?}" --port "${INSTABOX_PORT:?}" \
+    --ui --path "$artifact/web" \
     --parallel 1 --ctx-size 8192 --n-gpu-layers 99 --fit off \
     --override-tensor per_layer_token_embd=CPU --flash-attn on --reasoning off

@@ -3,7 +3,7 @@ set -euo pipefail
 
 base=${INSTABOX_SERVICE_WEB_URL:?}
 nvidia-smi --query-gpu=name --format=csv,noheader | grep -q 'RTX 5090'
-[[ $(curl -fsS --max-time 15 -o /dev/null -w '%{content_type}' "$base/") == text/html* ]]
+curl -fsS --max-time 15 "$base/" | grep -F 'Qwen4 35B' >/dev/null
 curl -fsS --max-time 15 "$base/v1/models" |
     jq -e '.data | any(.id == "qwen4-35b-a3b")' >/dev/null
 curl -fsS --max-time 90 -H 'Content-Type: application/json' \
