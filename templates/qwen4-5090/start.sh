@@ -19,10 +19,17 @@ fetch_model() {
         $(cat "$path.verified") == "$digest" ]]; then
         return
     fi
-    if [[ -f "$path.partial" && $(stat -c '%s' "$path.partial") != "$size" ]]; then
-        curl -fsSL --retry 3 --continue-at - "$model_url/$file" -o "$path.partial"
-    elif [[ ! -f "$path.partial" ]]; then
-        curl -fsSL --retry 3 "$model_url/$file" -o "$path.partial"
+    local partial_size=0
+    if [[ -f "$path.partial" ]]; then
+        partial_size=$(stat -c '%s' "$path.partial")
+        if (( partial_size > size )); then
+            rm -f -- "$path.partial"
+            partial_size=0
+        fi
+    fi
+    if (( partial_size < size )); then
+        curl -fsSL --retry 5 --retry-all-errors --continue-at - \
+            --speed-limit 1048576 --speed-time 60 "$model_url/$file" -o "$path.partial"
     fi
     if ! printf '%s  %s\n' "$digest" "$path.partial" | sha256sum -c -; then
         rm -f -- "$path.partial"

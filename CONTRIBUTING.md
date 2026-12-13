@@ -44,8 +44,13 @@ Open a PR with a recipe under `templates/` and an entry under `catalog/<namespac
 
 ```yaml
 maintainers: [your-github-login]
+author:
+  name: Your Name
+  github: https://github.com/your-github-login
 source:
   path: templates/my-gpu-app
 ```
 
-Use your lowercase GitHub login as the namespace. InstaBox uses the maintainer handles to credit the recipe and reserves the `official` namespace for InsForge-maintained recipes. Include the GPU types you tested and the smoke test results. Submit a new PR to update your recipe.
+Use your lowercase GitHub login as the namespace. InstaBox reserves the `official` namespace for InsForge-maintained recipes. You can omit `author` to credit the maintainers, or set `author.name` to a display name and optionally provide `author.github` as an HTTPS GitHub profile link. Include the GPU types you tested and the smoke test results. Submit a new PR to update your recipe.
+
+Legacy references to external recipes can still be built from their pinned `source.repository`, `source.commit`, and `source.path`. Dashboard catalog attribution is generated for recipes kept in this repository.

@@ -145,7 +145,9 @@ def preview(args, directory, manifest):
 
     for service in manifest["services"]:
         url = f"http://127.0.0.1:{service['port']}"
-        wait_for_http(url + service["health"]["path"], service["health"]["timeoutSeconds"])
+        health = service["health"]
+        timeout = max(health["timeoutSeconds"], health.get("prepareTimeoutSeconds", 0))
+        wait_for_http(url + health["path"], timeout)
         key = service["name"].upper().replace("-", "_")
         env[f"INSTABOX_SERVICE_{key}_URL"] = url
     subprocess.run([executable(directory, manifest["test"])], cwd=directory, env=env, check=True)

@@ -14,5 +14,6 @@ services:
     health:
       path: /health
       timeoutSeconds: 900
+      prepareTimeoutSeconds: 2400
 data: [models]
 test: smoke.sh

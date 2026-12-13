@@ -2,7 +2,7 @@
 
 Open **Qwen4 Chat and API** in Ports. The same endpoint serves the browser chat and the OpenAI-compatible API at `/v1`. The server handles one request at a time and defaults to 8,192 tokens of context.
 
-The first start downloads about 32 GB of pinned GGUF weights through the host Hugging Face cache when available. Verified files are kept in the app’s `models/` directory for subsequent starts. The artifact includes the inference engine, so distributing the app artifact does not transfer the weight files.
+The first start downloads about 32 GB of pinned GGUF weights through the host Hugging Face cache when available. Verified files are kept in the app’s `models/` directory for subsequent starts. The artifact includes the engine binary and uses the verified GPU base's CUDA runtime. Weight files are downloaded separately from the artifact.
 
 The recipe puts the quantized model trunk on the RTX 5090 and keeps per-layer embeddings in CPU memory to leave room for the context cache. It serves text. The smoke test verifies the GPU model, model listing, chat, active GPU memory, and reports a completion throughput sample.
 

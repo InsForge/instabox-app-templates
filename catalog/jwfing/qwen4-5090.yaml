@@ -1,3 +1,5 @@
 maintainers: [jwfing]
+author:
+  name: Ed Huang
 source:
   path: templates/qwen4-5090

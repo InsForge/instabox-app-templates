@@ -27,7 +27,7 @@ For public Hugging Face weights, use `HF_ENDPOINT` when the GPU builder supplies
 
 The runtime executes `command` as arguments from the artifact directory. It provides `INSTABOX_ARTIFACT_DIR`, `INSTABOX_DATA_DIR`, `INSTABOX_GPU_TYPE`, `INSTABOX_BIND_HOST`, and `INSTABOX_PORT`. The service runs in the foreground as an unprivileged user. Seed initial content only when the destination is absent. Keep the service port behind authenticated private ingress when using a non-loopback bind address.
 
-The runtime checks the service's HTTP health path within `timeoutSeconds`. A response in the 2xx range indicates readiness. Use a health path that can be checked on the machine without user credentials. Managed portable releases publish ready services in the sandbox's Ports tab with private authenticated access.
+The runtime checks the service's HTTP health path during preparation. Use `timeoutSeconds` for ordinary startup and the optional `prepareTimeoutSeconds` for a longer first preparation, such as downloading model weights. A response in the 2xx range indicates readiness. Use a health path that can be checked on the machine without user credentials. Managed portable releases publish ready services in the sandbox's Ports tab with private authenticated access.
 
 ## Test a release
 
