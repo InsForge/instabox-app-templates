@@ -1,0 +1,18 @@
+--- a/server/server.py
++++ b/server/server.py
+@@ -22,0 +23 @@
++from pathlib import Path
+@@ -31,0 +33 @@
++CHAT_PAGE = Path(__file__).with_name("index.html").read_bytes()
+@@ -291 +293,7 @@
+-            if path in ("/v1/models", "/models"):
++            if path == "":
++                self.send_response(200)
++                self.send_header("Content-Type", "text/html; charset=utf-8")
++                self.send_header("Content-Length", str(len(CHAT_PAGE)))
++                self.end_headers()
++                self.wfile.write(CHAT_PAGE)
++            elif path in ("/v1/models", "/models"):
+@@ -334,0 +343,2 @@
++            if not any(key in req for key in ("reasoning_effort", "reasoning", "enable_thinking", "chat_template_kwargs")):
++                req["reasoning_effort"] = "none"
