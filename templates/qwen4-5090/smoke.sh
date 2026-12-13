@@ -15,4 +15,18 @@ curl -fsS --max-time 90 -H 'Content-Type: application/json' \
     --data '{"prompt":"Describe the phases of the moon in detail.","n_predict":64,"temperature":0}' \
     "$base/completion" | jq -e '.timings | select(.predicted_n > 0 and .predicted_per_second > 0)'
 nvidia-smi --query-compute-apps=process_name,used_gpu_memory --format=csv,noheader,nounits |
-    awk -F, '$1 ~ /llama-server/ && $2 + 0 >= 12000 {loaded=1} END {exit !loaded}'
+    awk -F, '$1 ~ /llama-server/ {
+        printf "llama-server VRAM: %d MiB\n", $2
+        if ($2 + 0 >= 12000) loaded=1
+    } END {exit !loaded}'
+
+pid=$(pgrep -xo llama-server)
+awk '/^VmHWM:/ {printf "llama-server peak RSS: %s %s\n", $2, $3}' "/proc/$pid/status"
+awk '/^MemAvailable:/ {printf "Guest MemAvailable after inference: %s %s\n", $2, $3}' /proc/meminfo
+if kernel_log=$(dmesg 2>/dev/null) || kernel_log=$(sudo -n dmesg 2>/dev/null); then
+    if ! grep -Ei 'oom-kill|out of memory|killed process' <<< "$kernel_log"; then
+        echo 'No OOM messages in guest kernel log'
+    fi
+else
+    echo 'Guest kernel log unavailable for OOM check'
+fi
