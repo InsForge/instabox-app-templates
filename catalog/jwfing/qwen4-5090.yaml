@@ -1,0 +1,3 @@
+maintainers: [jwfing]
+source:
+  path: templates/qwen4-5090

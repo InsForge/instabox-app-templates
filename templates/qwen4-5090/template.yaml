@@ -1,0 +1,18 @@
+apiVersion: instabox.sh/v1alpha1
+title: Qwen4 35B on RTX 5090
+description: Single-user Qwen4-35B-A3B text inference with llama.cpp, a browser chat, and an OpenAI-compatible API.
+gpu:
+  types: [rtx5090]
+  count: 1
+diskGiB: 100
+build: build.sh
+services:
+  - name: web
+    title: Qwen4 Chat and API
+    command: [start.sh]
+    port: 8080
+    health:
+      path: /health
+      timeoutSeconds: 900
+data: [models]
+test: smoke.sh

@@ -40,14 +40,12 @@ Use an SSH tunnel to view the loopback service from your laptop. For ComfyUI, fo
 
 ## Submit a recipe
 
-Open a PR with an entry under `catalog/<namespace>/<slug>.yaml`. For a recipe maintained here, add the recipe under `templates/` and point the entry to its directory. For a recipe maintained elsewhere, give the public GitHub URL, a full commit SHA, and the path relative to that checkout.
+Open a PR with a recipe under `templates/` and an entry under `catalog/<namespace>/<slug>.yaml` pointing to its directory.
 
 ```yaml
 maintainers: [your-github-login]
 source:
-  repository: https://github.com/your-github-login/my-gpu-app
-  commit: 0000000000000000000000000000000000000000
-  path: .instabox
+  path: templates/my-gpu-app
 ```
 
-Use your GitHub login as the namespace. Use `path: .` for a recipe at the root of a checkout. Include the GPU types you tested and the smoke test results. Submit an updated source commit in a new PR when you release a new version.
+Use your lowercase GitHub login as the namespace. InstaBox uses the maintainer handles to credit the recipe and reserves the `official` namespace for InsForge-maintained recipes. Include the GPU types you tested and the smoke test results. Submit a new PR to update your recipe.
