@@ -9,7 +9,19 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$" }
+      "items": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" }
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" },
+        "github": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/?$"
+        }
+      }
     },
     "source": {
       "type": "object",

@@ -50,7 +50,8 @@
             "required": ["path", "timeoutSeconds"],
             "properties": {
               "path": { "type": "string", "pattern": "^/(?!/)[^\\s?#]*$" },
-              "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 900 }
+              "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 900 },
+              "prepareTimeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 3600 }
             }
           }
         }
