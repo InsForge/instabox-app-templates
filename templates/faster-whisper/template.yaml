@@ -3,7 +3,7 @@ title: Faster Whisper
 description: Transcribe uploaded audio on the GPU with Whisper large-v3.
 gpu:
   types: [t4, l4, a100, rtx4090, h100, pro6000, rtx5090]
-  count: 1
+  minCount: 1
 diskGiB: 60
 build: build.sh
 services:

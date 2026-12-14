@@ -11,7 +11,11 @@
     "gpu": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["types", "count"],
+      "required": ["types"],
+      "oneOf": [
+        { "required": ["minCount"] },
+        { "required": ["count"] }
+      ],
       "properties": {
         "types": {
           "type": "array",
@@ -19,7 +23,9 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/slug" }
         },
-        "count": { "enum": [1, 2, 4, 8] }
+        "minCount": { "type": "integer", "enum": [1, 2, 4, 8] },
+        "maxCount": { "type": "integer", "minimum": 1 },
+        "count": { "type": "integer", "enum": [1, 2, 4, 8], "deprecated": true }
       }
     },
     "diskGiB": { "type": "integer", "minimum": 1 },

@@ -3,8 +3,8 @@
 ## Write a recipe
 
 1. Start with the [ComfyUI recipe](templates/comfyui/) or [JupyterLab recipe](templates/jupyter/).
-2. Fill in `template.yaml` using the [recipe reference](RECIPE.md).
-3. Pin the upstream source and dependencies. Include a README with the usage steps, data paths, and licenses for bundled software and models.
+2. Fill in `template.yaml` using the [recipe reference](RECIPE.md). Set `gpu.minCount` to the smallest allocation on which the app runs. Set `gpu.maxCount` only when the app has a hard upper limit.
+3. Pin the upstream source and dependencies. Use the [recipe README template](templates/README.md) to document usage, data paths, licenses, and how the app uses additional GPUs.
 4. Write a smoke test that exercises the app on a real GPU. For example, generate an image or run a CUDA tensor operation.
 
 Run the source checks with Python 3.11 or newer.
@@ -37,6 +37,8 @@ Keep the service running and use a second shell for the smoke test.
 ```
 
 Use an SSH tunnel to view the loopback service from your laptop. For ComfyUI, forward port 8188 and open `http://127.0.0.1:8188`. For JupyterLab, forward port 8888. For recipes with more than one service, run each service in its own shell before testing.
+
+Preview defaults to the recipe's minimum count. To check a larger allocation, use a machine with that many GPUs and pass `--gpu-count` to both `run` and `test`.
 
 ## Submit a recipe
 

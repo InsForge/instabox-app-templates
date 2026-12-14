@@ -6,7 +6,8 @@ A recipe is the directory containing `template.yaml`. A catalog entry gives it a
 | --- | --- |
 | `apiVersion` | `instabox.sh/v1alpha1` |
 | `title`, `description` | Text for the app catalog |
-| `gpu.types`, `gpu.count` | Candidate GPU types and required card count. The catalog offers only tested targets. |
+| `gpu.types`, `gpu.minCount` | Candidate GPU types and the minimum number of cards, chosen from 1, 2, 4, and 8. The catalog offers tested GPU types and uses the minimum when no count is requested. |
+| `gpu.maxCount` | Optional integer limit for apps that cannot use larger allocations. It must be at least the minimum. When omitted, the GPU type's offered counts determine the upper limit. |
 | `diskGiB` | Minimum disk space the app requests |
 | `build` | Executable path relative to the recipe |
 | `services` | Named HTTP services with an executable, arguments, port, and health check. The first starts for every machine. Extra services require `optional: true` and a `title`. |
@@ -14,6 +15,8 @@ A recipe is the directory containing `template.yaml`. A catalog entry gives it a
 | `test` | Executable path relative to the recipe for the GPU smoke test |
 
 The validator checks source files, service name and port uniqueness, and catalog entries. An external catalog entry is validated as a reference. Validate the recipe itself from the pinned checkout. The platform determines whether the requested GPU types, count, and disk size are available.
+
+Existing recipes may use `gpu.count` in place of `gpu.minCount`. Use only one of these fields. Published releases that predate GPU count limits default to one GPU when no count is selected.
 
 ## Build
 
@@ -25,13 +28,15 @@ For public Hugging Face weights, use `HF_ENDPOINT` when the GPU builder supplies
 
 ## Start a service
 
-The runtime executes `command` as arguments from the artifact directory. It provides `INSTABOX_ARTIFACT_DIR`, `INSTABOX_DATA_DIR`, `INSTABOX_GPU_TYPE`, `INSTABOX_BIND_HOST`, and `INSTABOX_PORT`. The service runs in the foreground as an unprivileged user. Seed initial content only when the destination is absent. Keep the service port behind authenticated private ingress when using a non-loopback bind address.
+The runtime executes `command` as arguments from the artifact directory. Every service receives `INSTABOX_ARTIFACT_DIR`, `INSTABOX_DATA_DIR`, `INSTABOX_GPU_TYPE`, `INSTABOX_GPU_COUNT`, `INSTABOX_BIND_HOST`, and `INSTABOX_PORT`. `INSTABOX_GPU_COUNT` is the number of GPUs allocated to the sandbox. The service runs in the foreground as an unprivileged user. Seed initial content only when the destination is absent. Keep the service port behind authenticated private ingress when using a non-loopback bind address.
+
+Use `INSTABOX_GPU_COUNT` when the app can use more GPUs, for example to set a supported tensor-parallel size. The same artifact digest serves every count. The platform checks that the app starts at the chosen count. The release smoke test exercises the workload only at `gpu.minCount`, and larger allocations carry no performance guarantee.
 
 The runtime checks the service's HTTP health path during preparation. Use `timeoutSeconds` for ordinary startup and the optional `prepareTimeoutSeconds` for a longer first preparation, such as downloading model weights. A response in the 2xx range indicates readiness. Use a health path that can be checked on the machine without user credentials. Managed portable releases publish ready services in the sandbox's Ports tab with private authenticated access.
 
 ## Test a release
 
-Run `test` from the recipe directory against services started from the staged artifact. The test receives the artifact and data directories, the GPU type, and one `INSTABOX_SERVICE_<NAME>_URL` per service. Uppercase the service name and replace hyphens with underscores to form the environment variable name. Exit nonzero if the app fails its workload.
+Run `test` from the recipe directory against services started from the staged artifact. The test receives the artifact and data directories, the GPU type and count, and one `INSTABOX_SERVICE_<NAME>_URL` per service. The publication pipeline provisions the recipe's minimum GPU count for each target. Uppercase the service name and replace hyphens with underscores to form the environment variable name. Exit nonzero if the app fails its workload.
 
 The publication pipeline should record the recipe commit, base digest, artifact digest, and GPU test result. The catalog can offer a GPU type after that target passes its test.
 
