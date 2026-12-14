@@ -3,7 +3,7 @@ title: ComfyUI
 description: Generate images with ComfyUI and an SDXL starter workflow.
 gpu:
   types: [l4, rtx4090, h100, t4, a100, pro6000, rtx5090]
-  count: 1
+  minCount: 1
 diskGiB: 100
 build: build.sh
 services:

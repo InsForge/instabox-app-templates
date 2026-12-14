@@ -58,6 +58,13 @@ def executable(root, relpath):
 
 def load_recipe(directory):
     manifest = read_manifest(resolve_inside(directory, "template.yaml"), "app-template")
+    gpu = manifest["gpu"]
+    minimum = gpu.get("minCount", gpu.get("count"))
+    maximum = gpu.get("maxCount")
+    if type(minimum) is not int or ("maxCount" in gpu and (type(maximum) is not int or maximum < minimum)):
+        raise ValueError(f"{directory}: GPU counts must be integers and maxCount must be at least the minimum")
+    gpu.pop("count", None)
+    gpu["minCount"] = minimum
     executable(directory, manifest["build"])
     executable(directory, manifest["test"])
     for key in ("name", "port"):
@@ -105,11 +112,16 @@ def wait_for_http(url, timeout):
 
 
 def preview(args, directory, manifest):
-    if args.gpu not in manifest["gpu"]["types"]:
+    gpu = manifest["gpu"]
+    if args.gpu not in gpu["types"]:
         raise ValueError(f"{args.gpu} is outside the recipe's requested GPU types")
+    count = gpu["minCount"] if args.gpu_count is None else args.gpu_count
+    if count < gpu["minCount"] or count > gpu.get("maxCount", count):
+        raise ValueError(f"{count} GPUs is outside the recipe's requested count range")
     artifact = args.artifact.resolve()
     env = os.environ.copy()
     env["INSTABOX_GPU_TYPE"] = args.gpu
+    env["INSTABOX_GPU_COUNT"] = str(count)
     if args.action == "build":
         if artifact.exists():
             raise ValueError(f"choose a new artifact directory: {artifact}")
@@ -162,6 +174,8 @@ def main():
         command = commands.add_parser(action)
         command.add_argument("recipe", type=Path)
         command.add_argument("--gpu", required=True)
+        command.add_argument("--gpu-count", type=int, choices=(1, 2, 4, 8),
+                             help="number of GPUs on this machine (defaults to the recipe minimum)")
         command.add_argument("--artifact", type=Path, required=True)
         if action != "build":
             command.add_argument("--data", type=Path, required=True)

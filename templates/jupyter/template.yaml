@@ -3,7 +3,7 @@ title: JupyterLab with PyTorch
 description: Run CUDA notebooks with a prebuilt PyTorch environment.
 gpu:
   types: [t4, l4, a100, rtx4090, h100, pro6000, rtx5090]
-  count: 1
+  minCount: 1
 diskGiB: 40
 build: build.sh
 services:

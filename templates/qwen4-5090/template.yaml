@@ -3,7 +3,7 @@ title: Qwen4 35B on RTX 5090
 description: Single-user Qwen4-35B-A3B text inference with Jade and DFlash2, a browser chat, and an OpenAI-compatible API.
 gpu:
   types: [rtx5090]
-  count: 1
+  minCount: 1
 diskGiB: 100
 build: build.sh
 services:

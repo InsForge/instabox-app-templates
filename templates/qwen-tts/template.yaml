@@ -3,7 +3,7 @@ title: Qwen3 Text-to-Speech
 description: Turn text into downloadable speech with Qwen3-TTS and built-in voices.
 gpu:
   types: [l4, a100, rtx4090, h100, pro6000, rtx5090]
-  count: 1
+  minCount: 1
 diskGiB: 80
 build: build.sh
 services:
