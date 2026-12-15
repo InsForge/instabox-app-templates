@@ -19,9 +19,8 @@ On first start the server downloads about 20 GB of weights at the pinned revisio
 | --- | --- | --- |
 | 1x A100 40 GB | 8k context, 3 draft tokens, sm_80 patches | about 230 tok/s on code, 157 on prose |
 | 2x A100 40 GB | model split over both, 32k context, 4 draft tokens | about 320 tok/s on code, 200 on prose |
-| 1x H100 80 GB | 32k context, 4 draft tokens | about 300 tok/s on code, 190 on prose |
 
-These are the numbers InstaBox measured for the same runtime in its gpu-inference template. On A100s the server splits the model over every GPU of the sandbox. On an H100 it uses one GPU, and more GPUs do not make it faster. The release smoke test runs on one GPU: it lists the model, checks an arithmetic answer and makes a tool call. Up to 8 requests run at once. Larger batches and sampling above temperature 0 have not been measured.
+These are the numbers InstaBox measured for the same runtime in its gpu-inference template. The server splits the model over every GPU of the sandbox. The release smoke test runs on one GPU: it lists the model, checks an arithmetic answer and makes a tool call. Up to 8 requests run at once. Larger batches and sampling above temperature 0 have not been measured.
 
 ## Data and licenses
 

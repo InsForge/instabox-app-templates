@@ -20,11 +20,6 @@ path=$artifact/inkling/site
 env_vars=()
 extra=()
 case "$cap" in
-    9.*)
-        # Hopper: the nightly's kernels and its low-row matmul kernels. One GPU serves the model.
-        env_vars+=(INKLING_SM90_LLGEMM=1)
-        draft=4 context=32768
-        ;;
     8.0)
         # Ampere: the sm_80 patches and Triton stand-ins. Decoding reads the experts at memory
         # speed, so the model is split over every GPU. One A100 40 GB holds an 8k context.
@@ -39,7 +34,7 @@ case "$cap" in
         fi
         ;;
     *)
-        echo "Inkling 2 Mini runs on A100 (8.0) and H100 (9.0) here, not compute capability $cap" >&2
+        echo "This recipe runs Inkling 2 Mini on A100 GPUs (compute capability 8.0), not $cap" >&2
         exit 1
         ;;
 esac

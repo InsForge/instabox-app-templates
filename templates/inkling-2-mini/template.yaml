@@ -2,7 +2,7 @@ apiVersion: instabox.sh/v1alpha1
 title: Inkling 2 Mini
 description: Serve Thinking Machines' Inkling 2 Mini with vLLM and DSpark speculative decoding behind an OpenAI-compatible API.
 gpu:
-  types: [a100, h100]
+  types: [a100]
   minCount: 1
 diskGiB: 100
 build: build.sh
