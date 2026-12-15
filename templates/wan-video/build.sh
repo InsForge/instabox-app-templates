@@ -42,3 +42,10 @@ diffusion_models/wan2.2_ti2v_5B_fp16.safetensors 456f901338bd9eadbded3828b819109
 text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68
 vae/wan2.2_vae.safetensors e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156
 MODELS
+
+# Ship the bytecode. start.sh sets PYTHONDONTWRITEBYTECODE, so without it every
+# start compiles thousands of modules from source and keeps none (ComfyUI on an
+# L4: 23 s to its GUI, 10 s with the .pyc files). unchecked-hash keeps them
+# valid whatever file times the archive restores. A file that does not compile
+# (a test fixture written for another Python) is left as source.
+"$artifact/python/bin/python3" -m compileall -q -j0 --invalidation-mode unchecked-hash "$artifact" >/dev/null || true

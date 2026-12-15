@@ -43,3 +43,10 @@ hf_endpoint=${HF_ENDPOINT:-https://huggingface.co}
 mkdir -p "$(dirname "$model")"
 curl -fsSL --retry 3 "${hf_endpoint%/}/stabilityai/stable-diffusion-xl-base-1.0/resolve/$model_revision/sd_xl_base_1.0.safetensors" -o "$model"
 printf '%s  %s\n' "$model_sha" "$model" | sha256sum -c -
+
+# Ship the bytecode. start.sh sets PYTHONDONTWRITEBYTECODE, so without it every
+# start compiles thousands of modules from source and keeps none (ComfyUI on an
+# L4: 23 s to its GUI, 10 s with the .pyc files). unchecked-hash keeps them
+# valid whatever file times the archive restores. A file that does not compile
+# (a test fixture written for another Python) is left as source.
+"$artifact/python/bin/python3" -m compileall -q -j0 --invalidation-mode unchecked-hash "$artifact" >/dev/null || true
