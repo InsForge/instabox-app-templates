@@ -30,3 +30,17 @@ pydantic~=2.0
 pydantic-settings~=2.0
 
 jupyterlab==4.5.3
+
+# ComfyUI-Manager 3.45 (build.sh installs its source); its requirements.txt:
+GitPython
+PyGithub
+matrix-nio
+huggingface-hub
+typer
+rich
+typing-extensions
+toml
+uv
+chardet
+packaging
+nh3>=0.3.7
