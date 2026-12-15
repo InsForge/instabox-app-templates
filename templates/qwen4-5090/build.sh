@@ -38,3 +38,10 @@ install -m 0644 "$source_dir/data/dflash2/"*.txt "$artifact/data/dflash2/"
 cp -a "$source_dir/ref" "$artifact/ref"
 install -m 0644 "$source_dir/LICENSE" "$source_dir/NOTICE" "$artifact/"
 printf '%s\n' "$jade_revision" > "$artifact/jade-revision"
+
+# Ship the bytecode. start.sh sets PYTHONDONTWRITEBYTECODE, so without it every
+# start compiles thousands of modules from source and keeps none (ComfyUI on an
+# L4: 23 s to its GUI, 10 s with the .pyc files). unchecked-hash keeps them
+# valid whatever file times the archive restores. A file that does not compile
+# (a test fixture written for another Python) is left as source.
+"$artifact/python/bin/python3" -m compileall -q -j0 --invalidation-mode unchecked-hash "$artifact" >/dev/null || true

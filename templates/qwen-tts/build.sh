@@ -33,3 +33,10 @@ speech_tokenizer/preprocessor_config.json fcb3805e597e786d4067706e602f6688524640
 tokenizer_config.json dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670
 vocab.json ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910
 FILES
+
+# Ship the bytecode. start.sh sets PYTHONDONTWRITEBYTECODE, so without it every
+# start compiles thousands of modules from source and keeps none (ComfyUI on an
+# L4: 23 s to its GUI, 10 s with the .pyc files). unchecked-hash keeps them
+# valid whatever file times the archive restores. A file that does not compile
+# (a test fixture written for another Python) is left as source.
+"$artifact/python/bin/python3" -m compileall -q -j0 --invalidation-mode unchecked-hash "$artifact" >/dev/null || true
