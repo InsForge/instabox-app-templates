@@ -31,8 +31,14 @@ fi
 install -d "$artifact/inkling/sm80site"
 install -m 0644 inkling/sm80site/*.py "$artifact/inkling/sm80site/"
 install -m 0644 inkling/NOTICE "$artifact/inkling/NOTICE"
-"$python" -m compileall -q "$site" "$artifact/inkling/sm80site" >/dev/null 2>&1 || true
 
 got=$(PYTHONPATH=$site "$python" -B -c 'import vllm; print(vllm.__version__)' | tail -n 1)
 [[ $got == "$inkling_vllm" ]] || { echo "The Inkling runtime imports vLLM $got, expected $inkling_vllm" >&2; exit 1; }
 install -m 0755 start.sh "$artifact/start.sh"
+
+# Ship the bytecode. start.sh sets PYTHONDONTWRITEBYTECODE, so without it every
+# start compiles thousands of modules from source and keeps none (ComfyUI on an
+# L4: 23 s to its GUI, 10 s with the .pyc files). unchecked-hash keeps them
+# valid whatever file times the archive restores. A file that does not compile
+# (a test fixture written for another Python) is left as source.
+"$python" -m compileall -q -j0 --invalidation-mode unchecked-hash "$artifact" >/dev/null || true
