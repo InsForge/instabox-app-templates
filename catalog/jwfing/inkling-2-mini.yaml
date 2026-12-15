@@ -1,0 +1,6 @@
+maintainers: [Junwen Feng]
+author:
+  name: Junwen Feng
+  github: https://github.com/jwfing
+source:
+  path: templates/inkling-2-mini

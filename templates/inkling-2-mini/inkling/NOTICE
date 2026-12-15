@@ -1,0 +1,31 @@
+The Inkling runtime of the instabox gpu-inference template (/opt/inkling)
+
+/opt/inkling/site/vllm is the vLLM project's nightly wheel 0.34.0rc1.dev1161+g8399da378
+(https://github.com/vllm-project/vllm, Copyright contributors to the vLLM project, Apache
+License 2.0), with inkling2-instabox.patch applied to vllm/models/inkling2.
+
+The patch and the files in /opt/inkling/sm80site come from inkling-2-mini-sm80
+(https://github.com/snailbrainx/inkling-2-mini-sm80 at 23dbf478a5b9fc4dd314b26c9d58c94692c06395,
+Copyright 2026 snailbrainx, Apache License 2.0), which changes vLLM's Inkling 2 code to run,
+and run faster, on NVIDIA sm_80 (Ampere) GPUs. That repository's patches were made against the
+vllm/vllm-openai:inkling-2-mini image; here they are carried to the nightly above, where three
+files had moved on:
+
+  models/inkling2/quant_config.py               as in inkling-2-mini-sm80
+  models/inkling2/nvidia/dspark.py              as in inkling-2-mini-sm80
+  models/inkling2/nvidia/ops/attention_sm90.py  as in inkling-2-mini-sm80
+  models/inkling2/nvidia/ops/conv_mix.py        as in inkling-2-mini-sm80
+  models/inkling2/nvidia/ops/moe_sm90.py        as in inkling-2-mini-sm80
+  models/inkling2/nvidia/ops/gemv.py            inkling-2-mini-sm80's file, added (the nightly has none)
+  models/inkling2/nvidia/attention.py           its sm_80 q/k/v projection, placed in the nightly's code
+  models/inkling2/nvidia/loop.py                its sm_80 controller kernels, placed in the nightly's code
+  models/inkling2/nvidia/ops/linear.py          its sm_80 branches, placed in the nightly's code
+  models/inkling2/nvidia/ops/ll_gemm_sm120.py   changed for instabox: on sm_80 the low-row products go
+                                                through gemv.py; INKLING_SM90_LLGEMM=1 runs the
+                                                nightly's low-row kernels on sm_90 (Hopper) too
+
+sm80site/sitecustomize.py, inkling_sm80_ops.py and inkling_sm80_moe_align.py are unchanged copies
+of inkling-2-mini-sm80's site/ files.
+
+The model itself, thinkingmachines/Inkling-2-Mini (Thinking Machines, Apache License 2.0), is not
+in the image: instabox-inkling-serve downloads it from the Hub.
