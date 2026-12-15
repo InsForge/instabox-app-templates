@@ -1,0 +1,5 @@
+# Held at CUDA 13.2, the newest the GPU hosts' driver (595) runs: nvJitLink 13.5 can
+# emit PTX 9.5, which a 595 driver refuses (CUDA_ERROR_UNSUPPORTED_PTX_VERSION).
+nvidia-nvjitlink==13.2.*
+cuda-bindings==13.2.*
+cuda-python==13.2.*

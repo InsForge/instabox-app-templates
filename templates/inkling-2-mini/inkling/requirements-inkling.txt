@@ -1,0 +1,17 @@
+# The Inkling runtime of the gpu-inference template (/opt/inkling/site, README.md "Inkling 2 Mini"):
+# the vLLM nightly that serves thinkingmachines/Inkling-2-Mini, and the four packages it pinned at
+# another version than vLLM 0.34.0 has and that the text path loads (/opt/venv's vLLM 0.35.0 has
+# the same versions of all but flashinfer-python). Everything else
+# it imports is /opt/venv's (PyTorch 2.14.0 with CUDA 13.0 among it). Installed with
+# `pip install --require-hashes --no-deps --target /opt/inkling/site`, so each file is the one
+# measured: a bump is a new wheel, new hashes and a new run of the checks in README.md.
+vllm @ https://wheels.vllm.ai/8399da37800dfa13d19e116cb2c838aa33538320/vllm-0.34.0rc1.dev1161%2Bg8399da378-cp38-abi3-manylinux_2_28_x86_64.whl \
+    --hash=sha256:2caf2bb9f11bce9b7bd1b03b4eedb20dc4f3f817b08f3f3950c0a7f67981b992
+compressed-tensors==0.20.1 \
+    --hash=sha256:15307c904904219cafcb57d55f16b1bd6baf108d0421b65dfa79eece01672382
+flashinfer-python==0.7.4 \
+    --hash=sha256:a051a62e09a2738e8b0de47a1944fd2f0f3eff01b728b662141ea660cb09dd32
+humming-kernels==0.1.20 \
+    --hash=sha256:d4747cae223f81bb8d18bee766a5f41e67484a65bd665534fdbc8dc7adabd7c1
+xgrammar==0.2.9 \
+    --hash=sha256:fd18ee20065863cfe2eb9947e6bbf515ae1966ced1352f17799c0aa54dbb1ac4
