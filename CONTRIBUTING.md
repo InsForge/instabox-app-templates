@@ -1,5 +1,7 @@
 # Contribute an app template
 
+Coding agents can follow the [create-app-template skill](.claude/skills/create-app-template/SKILL.md). Claude Code finds it in `.claude/skills/` and Codex in `.agents/skills/`.
+
 ## Write a recipe
 
 1. Start with the [ComfyUI recipe](templates/comfyui/) or [JupyterLab recipe](templates/jupyter/).
