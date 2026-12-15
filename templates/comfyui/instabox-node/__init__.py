@@ -87,11 +87,17 @@ def _set_location(loc: str) -> None:
     _apply(loc)
 
 
-def _atomic(download):
-    """Wrap a Manager downloader so the file appears only once complete."""
+def _staging(final: str) -> str:
+    """A fresh directory beside final, on the same filesystem, for rename."""
+    parent = os.path.dirname(final)
+    os.makedirs(parent, exist_ok=True)
+    return tempfile.mkdtemp(prefix=".instabox-download-", dir=parent)
+
+
+def _atomic_url(download):
+    """download_url(url, dest_dir, filename): every file appears once complete."""
     def run(url, dest_dir, filename=None, *a, **kw):
-        os.makedirs(dest_dir, exist_ok=True)
-        tmp = tempfile.mkdtemp(prefix=".instabox-download-", dir=dest_dir)
+        tmp = _staging(os.path.join(dest_dir, "x"))
         try:
             out = download(url, tmp, filename, *a, **kw)
             for f in os.listdir(tmp):
@@ -102,14 +108,47 @@ def _atomic(download):
     return run
 
 
+def _atomic_agent(download):
+    """download_url_with_agent(url, save_path) -> bool: the file appears once complete."""
+    def run(url, save_path, *a, **kw):
+        tmp = _staging(save_path)
+        try:
+            part = os.path.join(tmp, os.path.basename(save_path))
+            ok = download(url, part, *a, **kw)
+            if ok:
+                os.replace(part, save_path)
+            return ok
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return run
+
+
+def _atomic_repo(download):
+    """download_repo_in_bytes(repo_id, local_dir): the directory appears once complete."""
+    def run(repo_id, local_dir, *a, **kw):
+        tmp = _staging(local_dir)
+        try:
+            part = os.path.join(tmp, "repo")
+            out = download(repo_id=repo_id, local_dir=part, *a, **kw)
+            os.rename(part, local_dir)  # Manager refuses a path that exists
+            return out
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return run
+
+
 def _wrap_manager():
+    """Make every ComfyUI-Manager model download path write atomically."""
     try:
-        import manager_server  # ComfyUI-Manager's glob module
+        import manager_downloader
+        import manager_server
     except ImportError:
         return False
     if getattr(manager_server, "_instabox_wrapped", False):
         return True
-    manager_server.download_url = _atomic(manager_server.download_url)
+    manager_server.download_url = _atomic_url(manager_server.download_url)
+    manager_server.download_url_with_agent = _atomic_agent(manager_server.download_url_with_agent)
+    manager_downloader.download_repo_in_bytes = _atomic_repo(manager_downloader.download_repo_in_bytes)
     manager_server._instabox_wrapped = True
     log.info("[instabox] ComfyUI-Manager model downloads are written atomically")
     return True
@@ -143,3 +182,4 @@ async def post_models(request):
 
 
 _apply(location())
+_wrap_manager()
