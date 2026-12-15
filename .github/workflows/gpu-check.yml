@@ -75,16 +75,14 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Fetch the pull request's commits without checking them out
+      - name: Fetch the reviewed commit without checking it out
         env:
-          PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          git fetch --no-tags origin "+refs/pull/$PR/head:refs/remotes/pr/head"
-          if [[ "$(git rev-parse refs/remotes/pr/head)" != "$HEAD_SHA" ]]; then
-            echo "The pull request moved on; the run for its new head checks it." >&2
-            exit 1
-          fi
+          # The immutable SHA from the event, not the PR's ref: a push after the label
+          # was added cannot change what runs.
+          git fetch --no-tags origin "$HEAD_SHA"
+          git cat-file -e "$HEAD_SHA^{commit}"
       - name: Install the instabox CLI
         run: |
           cd "$RUNNER_TEMP"
