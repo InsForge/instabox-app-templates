@@ -1,0 +1,140 @@
+name: GPU check
+
+# Builds and smoke tests the recipes a pull request changes on a real GPU in the
+# InstaBox QA workspace, and comments the result on the pull request.
+#
+# pull_request_target runs this file from main with the QA secret. It never
+# checks out or runs the pull request's files on the runner: they are read with
+# git and copied into a temporary GPU sandbox as an archive. Pull requests from
+# InsForge members and collaborators run on every push. Anyone else's run only
+# after a maintainer reviews the recipe and adds the gpu-check label, which a new
+# push removes.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, labeled]
+    paths:
+      - templates/**
+      - catalog/**
+
+permissions:
+  contents: read
+
+env:
+  INSTABOX_CLI_VERSION: 0.8.736
+  INSTABOX_CLI_SHA256: 9fa4b500c938c4cbc41cd06685e38f8a2204e4aabd37fe3ccd94a7281c6aac50
+  LABEL: gpu-check
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+          ADDED: ${{ github.event.label.name }}
+          ASSOCIATION: ${{ github.event.pull_request.author_association }}
+          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'gpu-check') }}
+        run: |
+          case "$ASSOCIATION" in OWNER|MEMBER|COLLABORATOR) trusted=true ;; *) trusted=false ;; esac
+          run=false
+          if [[ "$ACTION" == labeled ]]; then
+            [[ "$ADDED" == "$LABEL" ]] && run=true
+          elif [[ "$trusted" == true ]]; then
+            run=true
+          elif [[ "$ACTION" == synchronize && "$HAS_LABEL" == true ]]; then
+            # New commits need a new review before they run on a GPU.
+            gh pr edit "$PR" -R "$REPO" --remove-label "$LABEL"
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "trusted=$trusted action=$ACTION run=$run"
+
+  check:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    environment: gpu-check
+    timeout-minutes: 360
+    # Only GPU runs replace each other: a gate-only event never cancels a check.
+    concurrency:
+      group: gpu-check-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch the reviewed commit without checking it out
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # The immutable SHA from the event, not the PR's ref: a push after the label
+          # was added cannot change what runs.
+          git fetch --no-tags origin "$HEAD_SHA"
+          git cat-file -e "$HEAD_SHA^{commit}"
+      - name: Install the instabox CLI
+        run: |
+          cd "$RUNNER_TEMP"
+          npm pack --silent "instabox@$INSTABOX_CLI_VERSION" > /dev/null
+          tar -xzf "instabox-$INSTABOX_CLI_VERSION.tgz"
+          echo "$INSTABOX_CLI_SHA256  package/cli/instabox-linux-amd64" | sha256sum --check --strict
+          install -D -m 0755 package/cli/instabox-linux-amd64 "$RUNNER_TEMP/bin/instabox"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Install the recipe tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r tools/requirements.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Build and smoke test the changed recipes
+        id: check
+        env:
+          INSTABOX_API_URL: https://api.instabox.sh
+          INSTABOX_QA_API_KEY: ${{ secrets.INSTABOX_QA_API_KEY }}
+          INSTABOX_QA_ORG_ID: ${{ vars.INSTABOX_QA_ORG_ID }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          tools/gpu-check.sh "$BASE_SHA" "$HEAD_SHA" "$PR" "$RUNNER_TEMP/gpu-check"
+      - name: Comment the result on the pull request
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          summary=$RUNNER_TEMP/gpu-check/summary.md
+          if [[ ! -s "$summary" ]]; then
+            mkdir -p "${summary%/*}"
+            printf '<!-- gpu-check -->\n### GPU check for %s\n\nThe check could not run. A maintainer can see why in the run log.\n' "${HEAD_SHA:0:8}" > "$summary"
+          fi
+          printf '\n[Run log](%s) · Push a fix to run the check again. For contributors outside InsForge, a maintainer adds the `gpu-check` label again after reviewing it.\n' "$RUN_URL" >> "$summary"
+          body=$(head -c 60000 "$summary")
+          existing=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- gpu-check -->"))) | .id' | tail -1)
+          if [[ -n "$existing" ]]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$existing" -f body="$body" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && !cancelled()
+        with:
+          name: gpu-check-logs
+          path: ${{ runner.temp }}/gpu-check
+          if-no-files-found: ignore
+          retention-days: 14

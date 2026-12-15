@@ -55,6 +55,8 @@ source:
   path: templates/my-gpu-app
 ```
 
+After you open the PR, the GPU check builds each recipe it changes and runs its smoke test at the recipe's minimum GPU count in a temporary InstaBox GPU sandbox. It tries the declared GPU types cheapest first and comments the result on the PR, with the last lines of the log when a step fails. It runs again on every push. For contributors outside InsForge, it runs after a maintainer reviews the recipe and adds the `gpu-check` label; a new push removes the label.
+
 Use a stable lowercase namespace, such as your GitHub login or a hyphenated version of your name. InstaBox reserves the `official` namespace for InsForge-maintained recipes. You can omit `author` to credit the maintainers, or set `author.name` to a display name and optionally provide `author.github` as an HTTPS GitHub profile link. Include the GPU types you tested and the smoke test results. Submit a new PR to update your recipe.
 
 Legacy references to external recipes can still be built from their pinned `source.repository`, `source.commit`, and `source.path`. Dashboard catalog attribution is generated for recipes kept in this repository.
