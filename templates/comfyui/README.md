@@ -15,6 +15,16 @@ cd /data/.instabox-app
 
 ComfyUI and JupyterLab load bundled packages first. If a node requires a conflicting version, use a node revision compatible with the bundled runtime.
 
-The build includes approximately 6.9 GB of weights for the [SDXL 1.0 base model](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0) under its [CreativeML Open RAIL++-M license](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/462165984030d82259a11f4367a4eed129e94a7b/LICENSE.md). [ComfyUI](https://github.com/Comfy-Org/ComfyUI/tree/30c259cac8c08ff8d015f9aff3151cb525c9b702) has its own software license.
+## Models, ComfyUI-Manager and the Drive
 
-The smoke test checks that ComfyUI reports a CUDA device, submits a short workflow, and verifies the resulting PNG. See [Preview on a GPU machine](../../CONTRIBUTING.md#preview-on-a-gpu-machine).
+ComfyUI finds a model in any of three places: the bundled SDXL base, the box's own `models` directory (`/data/.instabox-app/data/models/<type>`, for example `checkpoints`, `vae`, `loras`, `diffusion_models`, `text_encoders`), and, when the workspace Drive is mounted in the box, `/insta_drive/models/<type>`. A model already in the Drive is used without a download, from every box of the workspace.
+
+ComfyUI-Manager (Manager in the menu) installs custom nodes and downloads models. Settings > InstaBox > **Download models to** picks where a download goes: **This box** (the default) or **Drive (shared)**, which is offered only when the Drive is mounted. A download is written under a temporary name and appears only once complete, so another box never reads half a file. The Missing Models dialog's Download button saves to your computer, not the box: use Manager's Model Manager instead.
+
+Custom nodes Manager installs go to `custom_nodes` above. Python packages it installs for them go into the app's runtime and are lost when the app is reinstalled; for those, use the `plugin-python` steps above.
+
+On a browser's first visit, ComfyUI opens the Starter workflow.
+
+The build includes approximately 6.9 GB of weights for the [SDXL 1.0 base model](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0) under its [CreativeML Open RAIL++-M license](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/462165984030d82259a11f4367a4eed129e94a7b/LICENSE.md). [ComfyUI](https://github.com/Comfy-Org/ComfyUI/tree/30c259cac8c08ff8d015f9aff3151cb525c9b702) and [ComfyUI-Manager](https://github.com/Comfy-Org/ComfyUI-Manager/tree/13da9f7c60227d653c51d1c140269203468ce1fd) have their own software licenses.
+
+The smoke test checks that ComfyUI reports a CUDA device, that models download to the box by default and ComfyUI-Manager answers, submits a short workflow, and verifies the resulting PNG. See [Preview on a GPU machine](../../CONTRIBUTING.md#preview-on-a-gpu-machine).

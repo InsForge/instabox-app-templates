@@ -9,6 +9,12 @@ workflow="$data/user/default/workflows/Starter.json"
 if [[ ! -e "$workflow" && ! -L "$workflow" ]]; then
     cp "$artifact/workflows/default.json" "$workflow"
 fi
+# ComfyUI-Manager's settings, written once so a user's own changes stay.
+manager_config="$data/user/__manager/config.ini"
+if [[ ! -e $manager_config ]]; then
+    install -D -m 0644 /dev/null "$manager_config"
+    printf '[default]\nsecurity_level = normal\nnetwork_mode = public\nfile_logging = False\n' >"$manager_config"
+fi
 cd "$artifact/comfyui"
 export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
 exec "$artifact/python/bin/python3" main.py \

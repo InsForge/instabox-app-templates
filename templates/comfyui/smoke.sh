@@ -15,6 +15,13 @@ with urlopen(url + "/system_stats", timeout=5) as response:
 if not any(device["type"] == "cuda" for device in devices):
     raise SystemExit("ComfyUI did not start with a CUDA device")
 
+with urlopen(url + "/instabox/models", timeout=5) as response:
+    models = json.load(response)
+if models["location"] != "local":
+    raise SystemExit(f"Models download to {models['location']} by default, not to the box")
+with urlopen(url + "/api/manager/version", timeout=5) as response:
+    print("ComfyUI-Manager", response.read().decode().strip())
+
 with urlopen(sys.argv[2] + "/api/status", timeout=5) as response:
     if "kernels" not in json.load(response):
         raise SystemExit("JupyterLab did not return its server status")
