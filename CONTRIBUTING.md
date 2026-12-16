@@ -44,7 +44,7 @@ Preview defaults to the recipe's minimum count. To check a larger allocation, us
 
 ## Submit a recipe
 
-Open a PR with a recipe under `templates/` and an entry under `catalog/<namespace>/<slug>.yaml` pointing to its directory.
+Open a PR with a recipe under `templates/` and an entry under `catalog/<namespace>/<slug>.yaml` pointing to its directory. Optionally add the upstream project's logo as `icons/<namespace>/<slug>.svg` or `.png` for the dashboard card. See [Icon](RECIPE.md#icon).
 
 ```yaml
 maintainers: [Your Name]

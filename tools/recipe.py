@@ -18,6 +18,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ID_PART = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+ICON_MAX_BYTES = 256 * 1024
 
 
 class UniqueKeysLoader(yaml.SafeLoader):
@@ -84,16 +85,40 @@ def validate_catalog():
     entries = sorted((ROOT / "catalog").glob("**/*.yaml"))
     if not entries:
         raise ValueError("catalog is empty")
+    app_ids = set()
     for path in entries:
         app_id = path.relative_to(ROOT / "catalog").with_suffix("")
         if len(app_id.parts) != 2 or any(not ID_PART.fullmatch(part) for part in app_id.parts):
             raise ValueError(f"{path}: expected catalog/<namespace>/<slug>.yaml")
+        app_ids.add(app_id)
         source = read_manifest(path, "catalog-entry")["source"]
         if "repository" in source:
             print(f"{app_id}: source reference valid. Validate the pinned checkout separately.")
         else:
             load_recipe(resolve_inside(ROOT, source["path"]))
             print(f"{app_id}: recipe valid")
+    validate_icons(app_ids)
+
+
+def validate_icons(app_ids):
+    icons = ROOT / "icons"
+    seen = set()
+    for directory, subdirectories, files in os.walk(icons):
+        for name in sorted(subdirectories + files):
+            path = Path(directory, name)
+            if path.is_symlink():
+                raise ValueError(f"{path}: icons must be regular files, not symlinks")
+            if name in subdirectories:
+                continue
+            app_id = path.relative_to(icons).with_suffix("")
+            if path.suffix not in (".svg", ".png") or app_id not in app_ids:
+                raise ValueError(f"{path}: expected icons/<namespace>/<slug>.svg or .png for a catalog entry")
+            if app_id in seen:
+                raise ValueError(f"{path}: {app_id} has more than one icon")
+            seen.add(app_id)
+            if not path.is_file() or path.stat().st_size > ICON_MAX_BYTES:
+                raise ValueError(f"{path} must be a regular file of at most {ICON_MAX_BYTES // 1024} KiB")
+            print(f"{app_id}: icon valid")
 
 
 def wait_for_http(url, timeout):

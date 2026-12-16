@@ -77,6 +77,8 @@ source:
   path: templates/<slug>
 ```
 
+Optionally add the card icon `icons/<namespace>/<slug>.svg` or `.png`: the upstream project's own square logo, from its repository or GitHub avatar, at most 256 KiB. The dashboard renders it with `<img>` at 24–36 px on a dark background. Check that an SVG has no scripts, event handlers or external references.
+
 ## 8. Validate (required, no GPU needed)
 
 ```sh
@@ -87,7 +89,7 @@ python3 -m venv .venv
 bash -n templates/<slug>/*.sh
 ```
 
-Fix every error before going further. The validator checks the schema, that `build` and `test` are executable, service names and ports, and the catalog path.
+Fix every error before going further. The validator checks the schema, that `build` and `test` are executable, service names and ports, the catalog path, and icon names and sizes.
 
 ## 9. Preview on a real GPU
 
@@ -108,7 +110,7 @@ If no GPU is available, say so in the PR and leave the GPU types untested; do no
 
 ## 10. Open the pull request
 
-One PR per recipe, from a branch, touching only `templates/<slug>/` and `catalog/<namespace>/<slug>.yaml`. In the PR body include:
+One PR per recipe, from a branch, touching only `templates/<slug>/`, `catalog/<namespace>/<slug>.yaml` and its icon in `icons/<namespace>/`. In the PR body include:
 
 - what the app is and the upstream project and model links, with licenses;
 - the GPU types and counts you ran `build`, `run` and `test` on, and the smoke result for each (copy the last lines of output);

@@ -18,6 +18,10 @@ The validator checks source files, service name and port uniqueness, and catalog
 
 Existing recipes may use `gpu.count` in place of `gpu.minCount`. Use only one of these fields. Published releases that predate GPU count limits default to one GPU when no count is selected.
 
+## Icon
+
+A catalog entry's icon is the file `icons/<namespace>/<slug>.svg` or `icons/<namespace>/<slug>.png`, named like `catalog/<namespace>/<slug>.yaml`. Use the upstream project's own logo, square, in a file of at most 256 KiB. The dashboard shows it on the template's card at 24 to 36 px on a dark background and renders it with `<img>`. Check that an SVG has no scripts, event handlers, or external references. The validator checks each icon's name and size and allows one icon per entry.
+
 ## Build
 
 The builder runs `build` with the recipe as its working directory. `INSTABOX_GPU_TYPE` names the GPU target. `INSTABOX_ARTIFACT_DIR` is an empty directory where the script writes the application. Include every service entrypoint at the path given by its `command[0]`.
