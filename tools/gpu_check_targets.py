@@ -19,6 +19,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ID_PART = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+# Cheapest first, by price per GPU-hour (production gpuTypes, checked 2026-12-15):
+# t4 $0.49, rtx4090 $0.59, l4 $0.64, rtx5090 $0.99, a100 $2.09, pro6000 $2.69.
+# h100 is last: production has no H100 machines now, so it is only a fallback name.
 DEFAULT_PREFER = "t4 rtx4090 l4 rtx5090 a100 pro6000 h100"
 
 

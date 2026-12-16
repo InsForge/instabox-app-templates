@@ -114,7 +114,7 @@ One PR per recipe, from a branch, touching only `templates/<slug>/` and `catalog
 - the GPU types and counts you ran `build`, `run` and `test` on, and the smoke result for each (copy the last lines of output);
 - anything that downloads on first start, and how long the first start took.
 
-CI runs `tools/recipe.py validate`. A maintainer then builds the recipe and runs its GPU test on each listed type before it is offered. To update a recipe later, open a new PR.
+CI runs `tools/recipe.py validate`. Then the GPU check builds the recipe and runs its `smoke.sh` at the minimum GPU count in a temporary InstaBox GPU sandbox, trying the declared GPU types cheapest first, and comments the result on the PR (the failing step and the last lines of its log). It runs again on every push. From outside InsForge it starts only after a maintainer adds the `gpu-check` label, and a new push removes the label. If it fails, read the comment, fix the recipe and push; do not ask for a merge while it is red. A passing check is not yet an offer: a maintainer publishes the build and adds it to the catalog. To update a recipe later, open a new PR.
 
 ## Checklist before opening the PR
 
@@ -126,3 +126,4 @@ CI runs `tools/recipe.py validate`. A maintainer then builds the recipe and runs
 - [ ] `smoke.sh` runs a real GPU workload and fails loudly.
 - [ ] README follows the template and links licenses.
 - [ ] The PR body lists the GPU types tested and their smoke results.
+- [ ] After opening it: the GPU check comment on the PR is green (or its failure is fixed in a new push).
