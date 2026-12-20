@@ -28,7 +28,7 @@ test: smoke.sh
 """
 
 
-class Icons(unittest.TestCase):
+class Repository(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name) / "repo"
@@ -65,6 +65,8 @@ class Icons(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(message, result.stderr)
 
+
+class Icons(Repository):
     def test_no_icons(self):
         self.assertValid()
 
@@ -116,6 +118,58 @@ class Icons(unittest.TestCase):
         (self.root / "icons").mkdir()
         os.symlink("../elsewhere", self.root / "icons/official")
         self.assertInvalid("not symlinks")
+
+
+MODEL_FILE = """\
+      - repo: org/model
+        revision: {rev}
+        path: model.safetensors
+        sha256: {sha}
+        size: 100
+        dest: {dest}
+"""
+
+
+class Models(Repository):
+    def models(self, block):
+        self.write("templates/demo/template.yaml", RECIPE + "models:\n" + block)
+
+    def file(self, dest="checkpoints/model.safetensors"):
+        return MODEL_FILE.format(rev="a" * 40, sha="b" * 64, dest=dest)
+
+    def test_models(self):
+        self.models("  - {name: base, title: Base, default: true}\n"
+                    "  - name: big\n    title: Big\n    gpus: [l4]\n    files:\n" + self.file())
+        self.assertValid()
+
+    def test_one_default(self):
+        self.models("  - {name: a, title: A}\n  - {name: b, title: B}\n")
+        self.assertInvalid("exactly one model is the default")
+        self.models("  - {name: a, title: A, default: true}\n  - {name: b, title: B, default: true}\n")
+        self.assertInvalid("exactly one model is the default")
+
+    def test_duplicate_name(self):
+        self.models("  - {name: a, title: A, default: true}\n  - {name: a, title: B}\n")
+        self.assertInvalid("duplicate model name")
+
+    def test_unknown_gpu(self):
+        self.models("  - {name: a, title: A, default: true}\n  - {name: b, title: B, gpus: [h100]}\n")
+        self.assertInvalid("names a GPU type the recipe does not")
+
+    def test_default_on_every_gpu(self):
+        self.write("templates/demo/template.yaml", RECIPE.replace("types: [l4]", "types: [l4, h100]") + "models:\n"
+                   "  - {name: a, title: A, default: true, gpus: [l4]}\n  - {name: b, title: B}\n")
+        self.assertInvalid("the default model must run on every GPU type")
+
+    def test_repeated_dest(self):
+        self.models("  - {name: a, title: A, default: true}\n  - name: b\n    title: B\n    files:\n"
+                    + self.file() + self.file())
+        self.assertInvalid("two files at one dest")
+
+    def test_unpinned_file(self):
+        self.models("  - {name: a, title: A, default: true}\n  - name: b\n    title: B\n    files:\n"
+                    + self.file().replace("a" * 40, "main"))
+        self.assertInvalid("revision")
 
 
 if __name__ == "__main__":

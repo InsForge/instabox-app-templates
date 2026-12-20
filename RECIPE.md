@@ -8,10 +8,11 @@ A recipe is the directory containing `template.yaml`. A catalog entry gives it a
 | `title`, `description` | Text for the app catalog |
 | `gpu.types`, `gpu.minCount` | Candidate GPU types and the minimum number of cards, chosen from 1, 2, 4, and 8. The catalog offers tested GPU types and uses the minimum when no count is requested. |
 | `gpu.maxCount` | Optional integer limit for apps that cannot use larger allocations. It must be at least the minimum. When omitted, the GPU type's offered counts determine the upper limit. |
-| `diskGiB` | Minimum disk space the app requests |
+| `diskGiB` | Minimum disk space the app requests, including the largest of its `models` |
 | `build` | Executable path relative to the recipe |
 | `services` | Named HTTP services with an executable, arguments, port, and health check. The first starts for every machine. Extra services require `optional: true` and a `title`. |
 | `data` | Optional list of directories relative to the app's writable data directory |
+| `models` | Optional list of models the user picks one of when creating the machine. See [Models](#models). |
 | `test` | Executable path relative to the recipe for the GPU smoke test |
 
 The validator checks source files, service name and port uniqueness, and catalog entries. An external catalog entry is validated as a reference. Validate the recipe itself from the pinned checkout. The platform determines whether the requested GPU types, count, and disk size are available.
@@ -30,9 +31,17 @@ The artifact can be installed at a different absolute path. Portable releases bu
 
 For public Hugging Face weights, use `HF_ENDPOINT` when the GPU builder supplies it and default to `https://huggingface.co`. Pin the model revision and verify the checksum. Bundled weights are available locally at service startup.
 
+## Models
+
+A recipe that runs more than one set of weights lists them under `models`, at least two. Exactly one has `default: true`: it is used when the user picks none, and usually ships in the artifact with no `files`. Each model has a `name` (a slug), a `title`, an optional one-line `description`, and optional `gpus`, the recipe's GPU types it fits on (all of them when omitted).
+
+`files` lists the weights the platform downloads before the services start. Each file names a public Hugging Face `repo`, a commit `revision`, the file's `path` in the repository, its `sha256` and `size` in bytes, and its `dest` under `$INSTABOX_DATA_DIR/models`. The platform reads it from the GPU host's Hugging Face cache, or from the Hub, writes it under a temporary name, and renames it into place once the checksum matches. A file already at `dest` is kept. Gated and private repositories are not supported.
+
+The catalog shows a model only after an administrator offers it. The smoke test runs the default model; check each other model on a GPU machine before offering it.
+
 ## Start a service
 
-The runtime executes `command` as arguments from the artifact directory. Every service receives `INSTABOX_ARTIFACT_DIR`, `INSTABOX_DATA_DIR`, `INSTABOX_GPU_TYPE`, `INSTABOX_GPU_COUNT`, `INSTABOX_BIND_HOST`, and `INSTABOX_PORT`. `INSTABOX_GPU_COUNT` is the number of GPUs allocated to the sandbox. The service runs in the foreground as an unprivileged user. Seed initial content only when the destination is absent. Keep the service port behind authenticated private ingress when using a non-loopback bind address.
+The runtime executes `command` as arguments from the artifact directory. Every service receives `INSTABOX_ARTIFACT_DIR`, `INSTABOX_DATA_DIR`, `INSTABOX_GPU_TYPE`, `INSTABOX_GPU_COUNT`, `INSTABOX_BIND_HOST`, and `INSTABOX_PORT`. A recipe with `models` also receives `INSTABOX_APP_MODEL`, the name of the model the machine runs. `INSTABOX_GPU_COUNT` is the number of GPUs allocated to the sandbox. The service runs in the foreground as an unprivileged user. Seed initial content only when the destination is absent. Keep the service port behind authenticated private ingress when using a non-loopback bind address.
 
 Use `INSTABOX_GPU_COUNT` when the app can use more GPUs, for example to set a supported tensor-parallel size. The same artifact digest serves every count. The platform checks that the app starts at the chosen count. The release smoke test exercises the workload only at `gpu.minCount`, and larger allocations carry no performance guarantee.
 
