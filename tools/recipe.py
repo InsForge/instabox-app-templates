@@ -78,6 +78,18 @@ def load_recipe(directory):
     for service in extras:
         if not service.get("optional", False) or not service.get("title", "").strip():
             raise ValueError(f"{directory}: additional services require optional: true and a title")
+    models = manifest.get("models", [])
+    if models:
+        if len({model["name"] for model in models}) != len(models):
+            raise ValueError(f"{directory}: duplicate model name")
+        if sum(model.get("default", False) for model in models) != 1:
+            raise ValueError(f"{directory}: exactly one model is the default")
+    for model in models:
+        if not set(model.get("gpus", gpu["types"])) <= set(gpu["types"]):
+            raise ValueError(f"{directory}: model {model['name']} names a GPU type the recipe does not")
+        dests = [file["dest"] for file in model.get("files", [])]
+        if len(dests) != len(set(dests)):
+            raise ValueError(f"{directory}: model {model['name']} saves two files at one dest")
     return manifest
 
 
