@@ -87,6 +87,8 @@ def load_recipe(directory):
     for model in models:
         if not set(model.get("gpus", gpu["types"])) <= set(gpu["types"]):
             raise ValueError(f"{directory}: model {model['name']} names a GPU type the recipe does not")
+        if model.get("default") and set(model.get("gpus", gpu["types"])) != set(gpu["types"]):
+            raise ValueError(f"{directory}: the default model must run on every GPU type")
         dests = [file["dest"] for file in model.get("files", [])]
         if len(dests) != len(set(dests)):
             raise ValueError(f"{directory}: model {model['name']} saves two files at one dest")
@@ -159,6 +161,9 @@ def preview(args, directory, manifest):
     env = os.environ.copy()
     env["INSTABOX_GPU_TYPE"] = args.gpu
     env["INSTABOX_GPU_COUNT"] = str(count)
+    default = next((model["name"] for model in manifest.get("models", []) if model.get("default")), None)
+    if default:
+        env["INSTABOX_APP_MODEL"] = default
     if args.action == "build":
         if artifact.exists():
             raise ValueError(f"choose a new artifact directory: {artifact}")

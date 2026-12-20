@@ -156,6 +156,11 @@ class Models(Repository):
         self.models("  - {name: a, title: A, default: true}\n  - {name: b, title: B, gpus: [h100]}\n")
         self.assertInvalid("names a GPU type the recipe does not")
 
+    def test_default_on_every_gpu(self):
+        self.write("templates/demo/template.yaml", RECIPE.replace("types: [l4]", "types: [l4, h100]") + "models:\n"
+                   "  - {name: a, title: A, default: true, gpus: [l4]}\n  - {name: b, title: B}\n")
+        self.assertInvalid("the default model must run on every GPU type")
+
     def test_repeated_dest(self):
         self.models("  - {name: a, title: A, default: true}\n  - name: b\n    title: B\n    files:\n"
                     + self.file() + self.file())
