@@ -23,4 +23,72 @@ services:
       path: /api/status
       timeoutSeconds: 120
 data: [input, output, user, notebooks, models, custom_nodes, plugin-python]
+models:
+  - name: sdxl
+    title: SDXL 1.0
+    description: Fast, general-purpose images.
+    default: true
+  - name: flux-schnell
+    title: FLUX.1 schnell
+    description: Detailed images and legible text in four steps.
+    gpus: [l4, rtx4090, h100, a100, pro6000, rtx5090]
+    files:
+      - repo: Comfy-Org/Flux-1-Schnell
+        revision: d31e04067066d92c55ece2b01748dcc337725d7a
+        path: flux1-schnell-fp8.safetensors
+        sha256: ead426278b49030e9da5df862994f25ce94ab2ee4df38b556ddddb3db093bf72
+        size: 17236328572
+        dest: checkpoints/flux1-schnell-fp8.safetensors
+  - name: qwen-image
+    title: Qwen-Image
+    description: Posters and images with Chinese and English text.
+    gpus: [h100, a100, pro6000, rtx5090]
+    files:
+      - repo: Comfy-Org/Qwen-Image
+        revision: 1f12b17be14c89b026c51a91d67c32f84bb047bc
+        path: split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors
+        sha256: 98763a127701eb6fb59096f7742cb3aa7d64ed510b9f4e882d8351f8176e3ce3
+        size: 20430635136
+        dest: diffusion_models/qwen_image_fp8_e4m3fn.safetensors
+      - repo: Comfy-Org/Qwen-Image
+        revision: 1f12b17be14c89b026c51a91d67c32f84bb047bc
+        path: split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+        sha256: cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4
+        size: 9384670680
+        dest: text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors
+      - repo: Comfy-Org/Qwen-Image
+        revision: 1f12b17be14c89b026c51a91d67c32f84bb047bc
+        path: split_files/vae/qwen_image_vae.safetensors
+        sha256: a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f
+        size: 253806246
+        dest: vae/qwen_image_vae.safetensors
+      - repo: lightx2v/Qwen-Image-Lightning
+        revision: d468c534b360e0754c6bf9e38ed49e1e09cd2e2a
+        path: Qwen-Image-Lightning-8steps-V1.0.safetensors
+        sha256: 07b5a999881437f63124979844ba1949ce2438f65b6220628a196a7d30a4fff9
+        size: 1698951104
+        dest: loras/Qwen-Image-Lightning-8steps-V1.0.safetensors
+  - name: wan-2-2-5b
+    title: Wan 2.2 TI2V 5B
+    description: Short videos from a prompt or a starting image.
+    gpus: [l4, rtx4090, h100, a100, pro6000, rtx5090]
+    files:
+      - repo: Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: 5df3a4a3ed0628002308022198249dbbbd045d09
+        path: split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors
+        sha256: 456f901338bd9eadbded3828b819109a9b68e8a525ca5cf8d0049a69fcfeca1e
+        size: 9999658848
+        dest: diffusion_models/wan2.2_ti2v_5B_fp16.safetensors
+      - repo: Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: 5df3a4a3ed0628002308022198249dbbbd045d09
+        path: split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+        sha256: c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68
+        size: 6735906897
+        dest: text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+      - repo: Comfy-Org/Wan_2.2_ComfyUI_Repackaged
+        revision: 5df3a4a3ed0628002308022198249dbbbd045d09
+        path: split_files/vae/wan2.2_vae.safetensors
+        sha256: e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156
+        size: 1409400960
+        dest: vae/wan2.2_vae.safetensors
 test: smoke.sh

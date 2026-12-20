@@ -6,8 +6,10 @@ data=${INSTABOX_DATA_DIR:?}
 mkdir -p "$data/input" "$data/output" "$data/user/default/workflows" \
     "$data/models/checkpoints" "$data/custom_nodes" "$data/plugin-python"
 workflow="$data/user/default/workflows/Starter.json"
+starter="$artifact/workflows/${INSTABOX_APP_MODEL:-default}.json"
+[[ -f $starter ]] || starter="$artifact/workflows/default.json"
 if [[ ! -e "$workflow" && ! -L "$workflow" ]]; then
-    cp "$artifact/workflows/default.json" "$workflow"
+    cp "$starter" "$workflow"
 fi
 # ComfyUI-Manager's settings, written once so a user's own changes stay.
 manager_config="$data/user/__manager/config.ini"
