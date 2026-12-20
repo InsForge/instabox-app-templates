@@ -40,6 +40,23 @@ install -m 0755 jupyter.sh "$artifact/jupyter.sh"
 install -m 0644 bundled-models.yaml "$artifact/bundled-models.yaml"
 install -D -m 0644 workflows/default.json "$artifact/workflows/default.json"
 
+# Each workflow's revision is the newest whose nodes the pinned ComfyUI has.
+while read -r model revision template sha; do
+    curl -fsSL --retry 3 "https://raw.githubusercontent.com/Comfy-Org/workflow_templates/$revision/templates/$template.json" \
+        -o "$source_dir/$model.json"
+    printf '%s  %s\n' "$sha" "$source_dir/$model.json" | sha256sum -c -
+done <<'WORKFLOWS'
+flux-schnell 3e3621bf0c7753293735cca0337e60607d329e19 flux_schnell 912fe178607a2c0e1ff12688703d22b34866949c9669ecc2739d19971e916b96
+qwen-image b1447aeccd21782597b5a2cdb060f9b661ac7591 image_qwen_image df4f8af49e1070a53650d93c3bde6d1378d787da53f66ab8d63d9c07f258156a
+wan-2-2-5b 3e3621bf0c7753293735cca0337e60607d329e19 video_wan2_2_5B_ti2v 53241db4041f6d181f929281dfe9678a92802a4c10208b7d6230985d8c810b78
+WORKFLOWS
+install -m 0644 "$source_dir/flux-schnell.json" "$artifact/workflows/"
+jq '(.nodes[] | select(.type == "LoraLoaderModelOnly").mode) = 0
+    | (.nodes[] | select(.type == "KSampler").widgets_values[2:4]) = [8, 1]' \
+    "$source_dir/qwen-image.json" >"$artifact/workflows/qwen-image.json"
+jq '(.nodes[] | select(.type == "Wan22ImageToVideoLatent").widgets_values[0:3]) = [640, 352, 33]' \
+    "$source_dir/wan-2-2-5b.json" >"$artifact/workflows/wan-2-2-5b.json"
+
 # ComfyUI-Manager, and the InstaBox node: models in the box's data and the
 # workspace Drive, where downloads go, and the Starter workflow on a first visit.
 curl -fsSL --retry 3 "https://codeload.github.com/Comfy-Org/ComfyUI-Manager/tar.gz/$manager_revision" -o "$source_dir/manager.tar.gz"
