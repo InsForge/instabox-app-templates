@@ -4,7 +4,7 @@ description: Qwen4-35B-A3B (Compact native .strata) served by Strata with MTP sp
 gpu:
   types: [l4, rtx4090, rtx5090, a100, pro6000]
   minCount: 1
-diskGiB: 60
+diskGiB: 90
 build: build.sh
 services:
   - name: web
