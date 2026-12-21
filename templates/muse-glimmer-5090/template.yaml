@@ -1,0 +1,19 @@
+apiVersion: instabox.sh/v1alpha1
+title: Muse Glimmer 1.5 30B on RTX 5090
+description: Single-user Muse Glimmer 1.5 30B text inference with Jade and DFlash-2, a browser chat, and an OpenAI-compatible API.
+gpu:
+  types: [rtx5090]
+  minCount: 1
+diskGiB: 60
+build: build.sh
+services:
+  - name: web
+    title: Muse Glimmer Chat and API
+    command: [start.sh]
+    port: 8080
+    health:
+      path: /health
+      timeoutSeconds: 900
+      prepareTimeoutSeconds: 2400
+data: [models]
+test: smoke.sh
