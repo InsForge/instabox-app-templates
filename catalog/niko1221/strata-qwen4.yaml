@@ -1,0 +1,5 @@
+maintainers: [Niko1221]
+author:
+  name: Niko Veit
+source:
+  path: templates/strata-qwen4
