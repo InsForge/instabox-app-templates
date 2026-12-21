@@ -69,7 +69,7 @@ models:
         size: 1698951104
         dest: loras/Qwen-Image-Lightning-8steps-V1.0.safetensors
   - name: wan-2-2-5b
-    title: Wan 2.2 TI2V 5B
+    title: Wan 2.2 Video
     description: Short videos from a prompt or a starting image.
     gpus: [l4, rtx4090, h100, a100, pro6000, rtx5090]
     files:
