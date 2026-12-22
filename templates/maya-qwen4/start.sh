@@ -68,19 +68,24 @@ export PYTHONPATH="$maya_root${PYTHONPATH:+:$PYTHONPATH}"
 
 pack_marker="$pack_dir/.pack.ok"
 if [[ ! -f "$pack_marker" ]] || [[ "$(cat "$pack_marker")" != "$shard1_sha" ]]; then
-    echo "Indexing Qwen4-35B-A3B UD-Q4_K_M pack..."
-    pack_stage="${pack_dir}.tmp"
-    rm -rf -- "$pack_stage" "${pack_dir}.tmp".*
-    trap 'rm -rf -- "$pack_stage"' EXIT
-    mkdir -p "$pack_stage"
-    "$python_bin" "$maya_root/tools/iq_pack.py" \
-        --gguf "$model_dir/$shard1_name" \
-        --compat-bf16 \
-        --out "$pack_stage"
-    printf '%s\n' "$shard1_sha" > "$pack_stage/.pack.ok"
-    rm -rf -- "$pack_dir"
-    mv "$pack_stage" "$pack_dir"
-    trap - EXIT
+    (
+        flock 9
+        if [[ ! -f "$pack_marker" ]] || [[ "$(cat "$pack_marker")" != "$shard1_sha" ]]; then
+            echo "Indexing Qwen4-35B-A3B UD-Q4_K_M pack..."
+            pack_stage="${pack_dir}.tmp"
+            rm -rf -- "$pack_stage" "${pack_dir}.tmp".*
+            trap 'rm -rf -- "$pack_stage"' EXIT
+            mkdir -p "$pack_stage"
+            "$python_bin" "$maya_root/tools/iq_pack.py" \
+                --gguf "$model_dir/$shard1_name" \
+                --compat-bf16 \
+                --out "$pack_stage"
+            printf '%s\n' "$shard1_sha" > "$pack_stage/.pack.ok"
+            rm -rf -- "$pack_dir"
+            mv "$pack_stage" "$pack_dir"
+            trap - EXIT
+        fi
+    ) 9>"${pack_dir}.lock"
 fi
 
 "$python_bin" - "$cfg_file" "$maya_bin" "$maya_root" "$pack_dir" \
