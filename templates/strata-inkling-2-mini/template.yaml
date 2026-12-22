@@ -1,0 +1,20 @@
+apiVersion: instabox.sh/v1alpha1
+title: Inkling 2 Mini with Strata
+description: Inkling 2 Mini (SQ-20 native .strata) served by Strata with DFlash-2 speculative decoding, vision, a browser chat, and OpenAI/Anthropic-compatible APIs.
+gpu:
+  types: [l4, rtx4090, rtx5090, a100, pro6000]
+  minCount: 1
+  maxCount: 1
+diskGiB: 45
+build: build.sh
+services:
+  - name: web
+    title: Strata Inkling 2 Mini Chat and API
+    command: [start.sh]
+    port: 8080
+    health:
+      path: /health
+      timeoutSeconds: 900
+      prepareTimeoutSeconds: 2400
+data: [strata]
+test: smoke.sh
