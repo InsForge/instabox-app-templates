@@ -27,7 +27,7 @@ dflash_sha="641fb7844ce537112ac48b6a73d24dc5069eddb206e8a4f9e2fe21511640546c"
 
 model_dir="$data_root/models/qwen4-35b-a3b-ud-q4_k_m"
 pack_dir="$data_root/pack/qwen4-35b-a3b-ud-q4_k_m"
-cfg_file="$data_root/maya.json"
+cfg_file="$data_root/maya-qwen4.json"
 
 max_ctx="${MAYA_MAX_CTX:-65536}"
 kv_mode="${MAYA_KV:-int8}"
