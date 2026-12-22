@@ -82,6 +82,7 @@ fi
     "$model_dir/$shard1_name" "$model_dir/$shard2_name" "$model_dir/$dflash_name" \
     "$max_ctx" "$kv_mode" "$ple_io" "$spec_tokens" <<'PY'
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -99,32 +100,76 @@ from pathlib import Path
     spec_tokens,
 ) = sys.argv[1:]
 
-cfg = {
-    "exe": maya_bin,
-    "args": [
-        "--pack", pack_dir,
-        "--native", shard1,
-        "--ple-gguf", shard2,
-        "--ple-io", ple_io,
-        "--dflash", dflash,
-        "--spec", str(spec_tokens),
-        "--prefill", "auto",
-        "--expert-cache", "auto",
-        "--kv", kv_mode,
-        "--max-context", str(max_ctx),
-    ],
-    "cwd": maya_root,
-    "tokenizer": str(Path(pack_dir) / "tokenizer"),
-    "model_name": "qwen4-35b-a3b",
-    "gpu": [0],
-    "installer": {
-        "family": "qwen",
-        "quant": "Qwen4-35B-A3B-UD-Q4_K_M",
-        "qwen_quant": "ud_q4_k_m",
-    },
-}
+cfg_path = Path(cfg_file)
+default_args = [
+    "--pack", pack_dir,
+    "--native", shard1,
+    "--ple-gguf", shard2,
+    "--ple-io", ple_io,
+    "--dflash", dflash,
+    "--spec", str(spec_tokens),
+    "--prefill", "auto",
+    "--expert-cache", "auto",
+    "--kv", kv_mode,
+    "--max-context", str(max_ctx),
+]
 
-Path(cfg_file).write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+cfg = {}
+if cfg_path.is_file():
+    try:
+        loaded = json.loads(cfg_path.read_text(encoding="utf-8"))
+        if isinstance(loaded, dict):
+            cfg = loaded
+    except (OSError, json.JSONDecodeError):
+        cfg = {}
+
+if not cfg:
+    cfg = {
+        "exe": maya_bin,
+        "args": default_args,
+        "cwd": maya_root,
+        "tokenizer": str(Path(pack_dir) / "tokenizer"),
+        "model_name": "qwen4-35b-a3b",
+        "gpu": [0],
+        "installer": {
+            "family": "qwen",
+            "quant": "Qwen4-35B-A3B-UD-Q4_K_M",
+            "qwen_quant": "ud_q4_k_m",
+        },
+    }
+else:
+    # Preserve user-saved settings (context size, thinking budget, sampling, etc.)
+    # while refreshing artifact/data paths after container or template updates.
+    cfg["exe"] = maya_bin
+    cfg["cwd"] = maya_root
+    cfg["tokenizer"] = str(Path(pack_dir) / "tokenizer")
+    args = list(cfg.get("args") or default_args)
+
+    def set_flag(flag: str, value: str) -> None:
+        if flag in args:
+            idx = args.index(flag)
+            if idx + 1 < len(args):
+                args[idx + 1] = value
+                return
+        args.extend([flag, value])
+
+    set_flag("--pack", pack_dir)
+    set_flag("--native", shard1)
+    set_flag("--ple-gguf", shard2)
+    set_flag("--dflash", dflash)
+    if "MAYA_MAX_CTX" in os.environ:
+        set_flag("--max-context", str(max_ctx))
+    if "MAYA_KV" in os.environ:
+        set_flag("--kv", kv_mode)
+    if "MAYA_PLE_IO" in os.environ:
+        set_flag("--ple-io", ple_io)
+    if "MAYA_SPEC" in os.environ:
+        set_flag("--spec", str(spec_tokens))
+    cfg["args"] = args
+
+tmp_path = cfg_path.with_suffix(".json.tmp")
+tmp_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+tmp_path.replace(cfg_path)
 PY
 
 cd "$maya_root"
