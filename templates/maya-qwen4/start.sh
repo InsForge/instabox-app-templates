@@ -36,11 +36,14 @@ spec_tokens="${MAYA_SPEC:-8}"
 
 mkdir -p "$model_dir" "$pack_dir"
 
+hf_endpoint="${HF_ENDPOINT:-https://huggingface.co}"
+hf_endpoint="${hf_endpoint%/}"
+
 download_verified() {
     local remote_path="$1"
     local dest="$2"
     local expected_sha="$3"
-    local url="https://huggingface.co/${hf_repo}/resolve/${hf_rev}/${remote_path}"
+    local url="${hf_endpoint}/${hf_repo}/resolve/${hf_rev}/${remote_path}"
     local marker="${dest}.sha256.ok"
 
     if [[ -f "$dest" && -f "$marker" ]] && [[ "$(cat "$marker")" == "$expected_sha" ]]; then
@@ -66,8 +69,9 @@ export PYTHONPATH="$maya_root${PYTHONPATH:+:$PYTHONPATH}"
 pack_marker="$pack_dir/.pack.ok"
 if [[ ! -f "$pack_marker" ]] || [[ "$(cat "$pack_marker")" != "$shard1_sha" ]]; then
     echo "Indexing Qwen4-35B-A3B UD-Q4_K_M pack..."
-    pack_stage="${pack_dir}.tmp.$$"
-    rm -rf -- "$pack_stage"
+    pack_stage="${pack_dir}.tmp"
+    rm -rf -- "$pack_stage" "${pack_dir}.tmp".*
+    trap 'rm -rf -- "$pack_stage"' EXIT
     mkdir -p "$pack_stage"
     "$python_bin" "$maya_root/tools/iq_pack.py" \
         --gguf "$model_dir/$shard1_name" \
@@ -76,6 +80,7 @@ if [[ ! -f "$pack_marker" ]] || [[ "$(cat "$pack_marker")" != "$shard1_sha" ]]; 
     printf '%s\n' "$shard1_sha" > "$pack_stage/.pack.ok"
     rm -rf -- "$pack_dir"
     mv "$pack_stage" "$pack_dir"
+    trap - EXIT
 fi
 
 "$python_bin" - "$cfg_file" "$maya_bin" "$maya_root" "$pack_dir" \
