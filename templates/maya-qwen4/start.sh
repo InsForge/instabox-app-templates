@@ -63,12 +63,19 @@ export MAYA_UPDATE_CHECK=0
 export MAYA_GGUF_PY="$maya_root/third_party/llama.cpp/gguf-py"
 export PYTHONPATH="$maya_root${PYTHONPATH:+:$PYTHONPATH}"
 
-if [[ ! -f "$pack_dir/index.txt" || ! -f "$pack_dir/tokenizer/vocab.json" ]]; then
+pack_marker="$pack_dir/.pack.ok"
+if [[ ! -f "$pack_marker" ]] || [[ "$(cat "$pack_marker")" != "$shard1_sha" ]]; then
     echo "Indexing Qwen4-35B-A3B UD-Q4_K_M pack..."
+    pack_stage="${pack_dir}.tmp.$$"
+    rm -rf -- "$pack_stage"
+    mkdir -p "$pack_stage"
     "$python_bin" "$maya_root/tools/iq_pack.py" \
         --gguf "$model_dir/$shard1_name" \
         --compat-bf16 \
-        --out "$pack_dir"
+        --out "$pack_stage"
+    printf '%s\n' "$shard1_sha" > "$pack_stage/.pack.ok"
+    rm -rf -- "$pack_dir"
+    mv "$pack_stage" "$pack_dir"
 fi
 
 "$python_bin" - "$cfg_file" "$maya_bin" "$maya_root" "$pack_dir" \
