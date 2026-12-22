@@ -4,6 +4,7 @@ description: Inkling 2 Mini (SQ-20 native .strata) served by Strata with DFlash-
 gpu:
   types: [l4, rtx4090, rtx5090, a100, pro6000]
   minCount: 1
+  maxCount: 1
 diskGiB: 45
 build: build.sh
 services:
