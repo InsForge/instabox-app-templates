@@ -18,7 +18,8 @@ Upstream benchmarks reported in [Ajay9o9/project-maya](https://github.com/Ajay9o
 
 ## GPU Allocation & Persistence
 
-- Requests a single NVIDIA GPU (`minCount: 1`, `maxCount: 1`) from `l4`, `rtx4090`, `rtx5090`, `a100`, or `pro6000`.
+- Requests a single NVIDIA GPU (`minCount: 1`, `maxCount: 1`) from `rtx5090`, `a100`, or `pro6000`.
+- Not offered on 24 GB GPUs (`l4`, `rtx4090`): there the VRAM expert cache cannot hold all 10,240 experts, and the native pack's speculative verify then needs an expert profile (`--expert-profile`) that upstream does not ship for Qwen4, so the engine exits at start.
 - `build.sh` compiles the native CUDA `maya` engine (`CMAKE_CUDA_ARCHITECTURES="80;86;89;120"`) and installs a self-contained Python 3.13 runtime into `$INSTABOX_ARTIFACT_DIR`.
 - `start.sh` downloads and SHA-256 verifies the GGUF shards and DFlash2 drafter (~33.2 GiB total) into `$INSTABOX_DATA_DIR/maya/models/`, indexes the pack once under `$INSTABOX_DATA_DIR/maya/pack/`, and writes `$INSTABOX_DATA_DIR/maya/maya-qwen4.json`. Model weights and indexed packs persist across restarts.
 
