@@ -88,9 +88,25 @@ if [[ ! -f "$pack_marker" ]] || [[ "$(cat "$pack_marker")" != "$shard1_sha" ]]; 
     ) 9>"${pack_dir}.lock"
 fi
 
+# The engine's speculative verify (--serve with --spec) refuses to start without an expert-cache profile
+# ("verify: needs the profile-filled VRAM expert tier"), and upstream ships none for Qwen4. A fill profile
+# ranks all 40 x 256 (layer, expert) pairs in order: where every expert fits in VRAM (A100, PRO 6000) the
+# order does not matter. It lives in the pack, so a re-index writes it again.
+profile="$pack_dir/expert-profile.bin"
+if [[ ! -s "$profile" ]]; then
+    (
+        flock 9
+        if [[ ! -s "$profile" ]]; then
+            "$python_bin" "$maya_root/tools/make_profile.py" --no-base --n-layer 40 --n-expert 256 \
+                --out "$profile.tmp"
+            mv "$profile.tmp" "$profile"
+        fi
+    ) 9>"${pack_dir}.lock"
+fi
+
 "$python_bin" - "$cfg_file" "$maya_bin" "$maya_root" "$pack_dir" \
     "$model_dir/$shard1_name" "$model_dir/$shard2_name" "$model_dir/$dflash_name" \
-    "$max_ctx" "$kv_mode" "$ple_io" "$spec_tokens" <<'PY'
+    "$max_ctx" "$kv_mode" "$ple_io" "$spec_tokens" "$profile" <<'PY'
 import json
 import os
 import sys
@@ -108,6 +124,7 @@ from pathlib import Path
     kv_mode,
     ple_io,
     spec_tokens,
+    profile,
 ) = sys.argv[1:]
 
 cfg_path = Path(cfg_file)
@@ -120,6 +137,7 @@ default_args = [
     "--spec", str(spec_tokens),
     "--prefill", "auto",
     "--expert-cache", "auto",
+    "--expert-profile", profile,
     "--kv", kv_mode,
     "--max-context", str(max_ctx),
 ]
@@ -167,6 +185,10 @@ else:
     set_flag("--native", shard1)
     set_flag("--ple-gguf", shard2)
     set_flag("--dflash", dflash)
+    # Keep a profile the user pointed at (for example one learned with --expert-profile-save) while it exists.
+    current = args[args.index("--expert-profile") + 1] if "--expert-profile" in args[:-1] else ""
+    if not current or not Path(current).is_file():
+        set_flag("--expert-profile", profile)
     if "MAYA_MAX_CTX" in os.environ:
         set_flag("--max-context", str(max_ctx))
     if "MAYA_KV" in os.environ:
