@@ -1,0 +1,5 @@
+maintainers: [itsthecsguy]
+author:
+  name: itsthecsguy
+source:
+  path: templates/loopy-qwen4
