@@ -19,9 +19,11 @@ if [[ -n "${HF_ENDPOINT:-}" && -z "${LOOPY_QWEN4_URL:-}" ]]; then
     export LOOPY_QWEN4_URL="${hf_endpoint}/bartowski/Qwen4-35B-A3B-GGUF/resolve/beca70cfdea28322e3ed11e224848936fb0ccfc6/Qwen4-35B-A3B-Q4_K_M.gguf"
 fi
 
+qwen4_sha="e460b427a02773d2efb8f7c267460763333991ef46fb7e6db632894f7a2da3e7"
+
 if [[ ! -f "$models_dir/Qwen4-35B-A3B-Q4_K_M.gguf" ]]; then
     echo "Downloading Qwen4-35B-A3B-Q4_K_M.gguf via loopy pull..."
-    "$here/loopy" pull qwen4-35b
+    "$here/loopy" pull qwen4-35b --sha256 "$qwen4_sha"
 fi
 
 ctx_size="${LOOPY_CTX_SIZE:-16384}"
