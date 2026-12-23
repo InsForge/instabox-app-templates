@@ -24,14 +24,17 @@ if [[ -n "${HF_ENDPOINT:-}" ]]; then
     fi
 fi
 
+inkling2_sha="d4fcaf47c7f3efbbe057bcf2e516076b7a517017308284b2032c92851edfbd37"
+dspark_sha="3da00cf7c31bbe5662b3c0d373ecf782d74d32ef43990acc158ce60c2add72e0"
+
 if [[ ! -f "$models_dir/Inkling-2-Mini-NVFP4.gguf" ]]; then
     echo "Downloading Inkling-2-Mini-NVFP4.gguf via loopy pull..."
-    "$here/loopy" pull inkling2-mini
+    "$here/loopy" pull inkling2-mini --sha256 "$inkling2_sha"
 fi
 
 if [[ ! -f "$models_dir/dspark-Inkling-2-Mini-Q8_0.gguf" ]]; then
     echo "Downloading dspark-Inkling-2-Mini-Q8_0.gguf via loopy pull..."
-    "$here/loopy" pull inkling2-mini-dspark
+    "$here/loopy" pull inkling2-mini-dspark --sha256 "$dspark_sha"
 fi
 
 ctx_size="${LOOPY_CTX_SIZE:-16384}"
