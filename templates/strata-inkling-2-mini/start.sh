@@ -20,6 +20,12 @@ export PYTHONUNBUFFERED=1
 export PYTHONNOUSERSITE=1
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 
+# Strata answers only the host names it knows. The published URL's requests carry
+# the public one, which an older control plane does not pass.
+if [ -n "${INSTABOX_PUBLIC_HOST:-}" ]; then
+  export STRATA_ALLOWED_HOSTS="${STRATA_ALLOWED_HOSTS:+$STRATA_ALLOWED_HOSTS,}$INSTABOX_PUBLIC_HOST"
+fi
+
 strata="$artifact/terminal/bin/strata"
 pybin="$artifact/terminal/python/bin/python3"
 
