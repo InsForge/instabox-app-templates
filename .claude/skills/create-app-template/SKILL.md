@@ -49,6 +49,7 @@ Runs from the recipe directory with `INSTABOX_ARTIFACT_DIR` (empty output direct
 The runtime runs `command` from the artifact directory, in the foreground, as an unprivileged user, with `INSTABOX_ARTIFACT_DIR`, `INSTABOX_DATA_DIR`, `INSTABOX_GPU_TYPE`, `INSTABOX_GPU_COUNT`, `INSTABOX_BIND_HOST` and `INSTABOX_PORT`.
 
 - Bind to `"$INSTABOX_BIND_HOST"` and `"$INSTABOX_PORT"`; never hard-code `0.0.0.0` or the port. InstaBox puts the port behind authenticated private ingress, so the app should not add its own login token (see `templates/jupyter/start.sh`).
+- If the app refuses unknown `Host` headers, add `INSTABOX_PUBLIC_HOST` (the published URL's host name, absent in a preview) to its allowed hosts (see `templates/strata-qwen4/start.sh`).
 - `exec` the server so it is the foreground process.
 - The artifact is read-only at runtime. Write everything (caches, databases, config, outputs) under `$INSTABOX_DATA_DIR`. Create the directories with `mkdir -p` and seed starter files only when the destination is absent, so a restart never overwrites user work.
 - Source `/etc/profile.d/instabox-gpu.sh` when it is readable and default `HF_HOME` to a directory under the data dir, as the references do, so the host model cache is used.

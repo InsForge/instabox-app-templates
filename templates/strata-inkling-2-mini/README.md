@@ -27,6 +27,7 @@ Optional environment variables:
 
 - `STRATA_MODEL`: Inkling 2 Mini build to launch (default `SQ-20`; also supports `SQ-15`, `SQ-10`).
 - `STRATA_CONTEXT`: Context length in tokens (default `131072`).
+- `STRATA_ALLOWED_HOSTS`: More host names Strata answers to, comma-separated. The app's published InstaBox host is added to it.
 
 ## Upstream pins and licenses
 

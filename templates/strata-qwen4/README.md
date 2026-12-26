@@ -27,6 +27,7 @@ Optional environment variables:
 
 - `STRATA_MODEL`: Qwen4-35B-A3B build to launch (default `Compact`; also supports `Balanced` and `Ultra` on larger GPUs).
 - `STRATA_CONTEXT`: Context length in tokens (default `131072`).
+- `STRATA_ALLOWED_HOSTS`: More host names Strata answers to, comma-separated. The app's published InstaBox host is added to it.
 
 ## Upstream pins and licenses
 
